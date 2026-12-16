@@ -295,7 +295,7 @@ final class AdminProductController
             return 'The description is limited to 5000 characters.';
         }
 
-        // vatRate — decimal percentage (up to 2 decimals), or null when blank/absent.
+        // vatRate — decimal percentage (0..100, up to 2 decimals), or null when blank/absent.
         $rawVatRate = $body['vatRate'] ?? null;
         $vatRate = null;
         if (null !== $rawVatRate && !(is_string($rawVatRate) && '' === trim($rawVatRate))) {
@@ -305,33 +305,23 @@ final class AdminProductController
             if (is_float($rawVatRate) && !is_finite($rawVatRate)) {
                 return 'The VAT rate must be a decimal percentage with up to 2 decimals, or null.';
             }
-            $vatRateString = is_string($rawVatRate) ? $rawVatRate : (string) $rawVatRate;
-            if (1 !== preg_match('/^-?\d+(\.\d{1,2})?$/', $vatRateString)) {
-                return 'The VAT rate must be a decimal percentage with up to 2 decimals, or null.';
+            $vatRateString = is_string($rawVatRate) ? trim($rawVatRate) : (string) $rawVatRate;
+            if (1 !== preg_match('/^\d+(\.\d{1,2})?$/', $vatRateString) || (float) $vatRateString > 100.0) {
+                return 'The VAT rate must be a decimal percentage between 0 and 100 with up to 2 decimals, or null.';
             }
             $vatRate = $vatRateString;
         }
 
         // salePriceTtc — decimal DT amount parsed with Money::fromDecimalString, or null when blank/absent.
-        $rawSalePriceTtc = $body['salePriceTtc'] ?? null;
-        $salePriceTtc = null;
-        if (null !== $rawSalePriceTtc && !(is_string($rawSalePriceTtc) && '' === trim($rawSalePriceTtc))) {
-            if (is_bool($rawSalePriceTtc) || (!is_string($rawSalePriceTtc) && !is_int($rawSalePriceTtc) && !is_float($rawSalePriceTtc))) {
-                return 'The sale price (TTC) must be a non-negative decimal DT amount with up to 3 decimals, or null.';
-            }
-            if (is_float($rawSalePriceTtc) && !is_finite($rawSalePriceTtc)) {
-                return 'The sale price (TTC) must be a non-negative decimal DT amount with up to 3 decimals, or null.';
-            }
-            $salePriceTtcCandidate = is_string($rawSalePriceTtc) ? trim($rawSalePriceTtc) : (string) $rawSalePriceTtc;
-            if ('' === $salePriceTtcCandidate) {
-                $salePriceTtc = null;
-            } else {
-                try {
-                    $salePriceTtc = Money::fromDecimalString($salePriceTtcCandidate, Currency::TND)->minorUnits();
-                } catch (\InvalidArgumentException) {
-                    return 'The sale price (TTC) must be a non-negative decimal DT amount with up to 3 decimals, or null.';
-                }
-            }
+        $salePriceTtc = $this->optionalDecimalMinor($body['salePriceTtc'] ?? null, 'The sale price (TTC) must be a non-negative decimal DT amount with up to 3 decimals, or null.');
+        if (is_string($salePriceTtc)) {
+            return $salePriceTtc;
+        }
+
+        // priceHt — decimal DT amount parsed with Money::fromDecimalString, or null when blank/absent.
+        $priceHt = $this->optionalDecimalMinor($body['priceHt'] ?? null, 'The HT price must be a non-negative decimal DT amount with up to 3 decimals, or null.');
+        if (is_string($priceHt)) {
+            return $priceHt;
         }
 
         return new ProductDraft(
@@ -356,7 +346,32 @@ final class AdminProductController
             variants: $variants,
             vatRate: $vatRate,
             salePriceTtcMinor: $salePriceTtc,
+            priceHtMinor: $priceHt,
         );
+    }
+
+    private function optionalDecimalMinor(mixed $raw, string $errorMessage): int|string|null
+    {
+        if (null === $raw || (is_string($raw) && '' === trim($raw))) {
+            return null;
+        }
+        if (is_bool($raw) || (!is_string($raw) && !is_int($raw) && !is_float($raw))) {
+            return $errorMessage;
+        }
+        if (is_float($raw) && !is_finite($raw)) {
+            return $errorMessage;
+        }
+
+        $candidate = is_string($raw) ? trim($raw) : (string) $raw;
+        if ('' === $candidate) {
+            return null;
+        }
+
+        try {
+            return Money::fromDecimalString($candidate, Currency::TND)->minorUnits();
+        } catch (\InvalidArgumentException) {
+            return $errorMessage;
+        }
     }
 
     /** @return list<array{label: string, price: int}>|string */

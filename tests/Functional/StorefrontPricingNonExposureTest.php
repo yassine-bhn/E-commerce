@@ -151,7 +151,7 @@ final class StorefrontPricingNonExposureTest extends WebTestCase
 
     private function assertNoLeak(string $body): void
     {
-        foreach (['vatRate', 'vat_rate', 'salePriceTtc', 'sale_price_ttc_minor'] as $key) {
+        foreach (['vatRate', 'vat_rate', 'salePriceTtc', 'sale_price_ttc_minor', 'priceHt', 'price_ht_minor'] as $key) {
             self::assertStringNotContainsString($key, $body);
         }
         foreach (['12.34', '777777'] as $value) {
