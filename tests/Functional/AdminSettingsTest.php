@@ -139,6 +139,13 @@ final class AdminSettingsTest extends WebTestCase
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);
 
+        // The singleton row is shared state: other suites (SettingsWritersTest) seed it with
+        // their own canonical values and every test here asserts the defaults, so reset it
+        // once per test — the kernel exists by now, so setUp cannot do this.
+        $connection->executeStatement(
+            "UPDATE platform_setting SET contact_phone = '', contact_whatsapp = '', auto_cancel_minutes = 30, updated_at = NOW() WHERE id = 1",
+        );
+
         $email = sprintf('settings.%s@example.com', substr(Uuid::v4()->toRfc4122(), 0, 8));
         $connection->insert('customer_profile', [
             'id' => $id,

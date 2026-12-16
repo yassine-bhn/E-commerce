@@ -21,3 +21,24 @@ framework:
                 policy: 'fixed_window'
                 limit: 30
                 interval: '1 minute'
+
+            # F1 (docs/fix-specs/f1-api-hardening.md) — abuse-resistant endpoints
+            login_throttle:
+                policy: 'sliding_window'
+                limit: 15
+                interval: '1 minute'
+
+            password_reset:
+                policy: 'fixed_window'
+                limit: 5
+                interval: '1 minute'
+
+            review_submission:
+                policy: 'fixed_window'
+                limit: 5
+                interval: '1 minute'
+
+            quote_request:
+                policy: 'fixed_window'
+                limit: 5
+                interval: '1 minute'
