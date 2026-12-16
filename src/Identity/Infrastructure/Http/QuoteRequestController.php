@@ -11,11 +11,14 @@ use App\Shared\Application\Pagination\CursorPage;
 use App\Shared\Application\Pagination\InvalidCursorException;
 use App\Shared\Infrastructure\Http\ListQueryParams;
 use App\Shared\Infrastructure\Http\MessengerQuery;
+use App\Shared\Infrastructure\Http\RateLimitChecker;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Uid\Uuid;
@@ -26,12 +29,21 @@ final class QuoteRequestController
     public function __construct(
         private MessageBusInterface $commandBus,
         private MessengerQuery $queries,
+        #[Target('quote_request')]
+        private RateLimiterFactoryInterface $quoteRequestLimiter,
+        private RateLimitChecker $rateLimitChecker,
     ) {
     }
 
     #[Route('', name: 'storefront_quote_requests_create', methods: ['POST'])]
     public function create(Request $request, #[CurrentUser] ?CustomerUser $user): JsonResponse
     {
+        // F1 R4 — public submission endpoint: cap per customer (or IP when anonymous).
+        $identifier = $user?->getId() ?? $request->getClientIp();
+        if (null !== $limitResponse = $this->rateLimitChecker->check($this->quoteRequestLimiter, $request, $identifier)) {
+            return $limitResponse;
+        }
+
         /** @var array<string, mixed> $body */
         $body = json_decode($request->getContent(), true) ?? [];
 

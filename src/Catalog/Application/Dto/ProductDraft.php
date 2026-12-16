@@ -37,6 +37,7 @@ final readonly class ProductDraft
         public array $variants,
         public ?string $vatRate,
         public ?int $salePriceTtcMinor,
+        public ?int $priceHtMinor = null,
     ) {
     }
 }

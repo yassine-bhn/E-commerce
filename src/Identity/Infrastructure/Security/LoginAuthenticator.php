@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
+use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,6 +21,12 @@ use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface
 
 final class LoginAuthenticator extends AbstractAuthenticator implements AuthenticationEntryPointInterface
 {
+    public function __construct(
+        #[Target('security')]
+        private LoggerInterface $securityLogger,
+    ) {
+    }
+
     public function supports(Request $request): bool
     {
         return $request->isMethod('POST') && '/api/v1/auth/login' === $request->getPathInfo();
@@ -63,6 +71,15 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
+        // F1 R5 — failed logins must be observable (credential-stuffing detection).
+        $payload = json_decode($request->getContent(), true);
+        $email = is_array($payload) && is_string($payload['email'] ?? null) ? $payload['email'] : '';
+        $this->securityLogger->warning('Login failed.', [
+            'email' => $email,
+            'ip' => $request->getClientIp(),
+            'reason' => $exception->getMessage(),
+        ]);
+
         return new JsonResponse(['error' => 'Invalid credentials.'], Response::HTTP_UNAUTHORIZED);
     }
 

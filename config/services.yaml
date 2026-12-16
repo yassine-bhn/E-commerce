@@ -358,3 +358,11 @@ services:
     App\Shared\Infrastructure\Health\MigrationsHealthProbe:
         arguments:
             $dependencyFactory: '@doctrine.migrations.dependency_factory'
+
+    # F1 (docs/fix-specs/f1-api-hardening.md R1) — wraps the login_throttle factory into
+    # the RequestRateLimiterInterface the security firewall's login_throttling expects.
+    Symfony\Component\Security\Http\RateLimiter\DefaultLoginRateLimiter:
+        arguments:
+            $globalFactory: '@limiter.login_throttle'
+            $localFactory: '@limiter.login_throttle'
+            $secret: '%env(APP_SECRET)%'

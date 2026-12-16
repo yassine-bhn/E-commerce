@@ -20,12 +20,15 @@ final class StorefrontProductViewPricingTest extends TestCase
         $view = StorefrontProductView::fromRow($this->row([
             'vat_rate' => '19.50',
             'sale_price_ttc_minor' => 12345,
+            'price_ht_minor' => 10331,
         ]));
 
         self::assertSame(19.5, $view->vatRate);
         self::assertSame(12345, $view->salePriceTtc);
+        self::assertSame(10331, $view->priceHt);
         self::assertSame(19.5, $view->toAdminApi()['vatRate']);
         self::assertSame(12345, $view->toAdminApi()['salePriceTtc']);
+        self::assertSame(10331, $view->toAdminApi()['priceHt']);
     }
 
     public function testTheAdminProjectionCarriesAnExplicitNullWhenThePricingFieldsAreUnset(): void
@@ -34,10 +37,13 @@ final class StorefrontProductViewPricingTest extends TestCase
 
         self::assertNull($view->vatRate);
         self::assertNull($view->salePriceTtc);
+        self::assertNull($view->priceHt);
         self::assertArrayHasKey('vatRate', $view->toAdminApi());
         self::assertNull($view->toAdminApi()['vatRate']);
         self::assertArrayHasKey('salePriceTtc', $view->toAdminApi());
         self::assertNull($view->toAdminApi()['salePriceTtc']);
+        self::assertArrayHasKey('priceHt', $view->toAdminApi());
+        self::assertNull($view->toAdminApi()['priceHt']);
     }
 
     public function testThePublicProjectionHasNoPricingKeysOrValues(): void
@@ -45,24 +51,29 @@ final class StorefrontProductViewPricingTest extends TestCase
         $payload = StorefrontProductView::fromRow($this->row([
             'vat_rate' => '19.50',
             'sale_price_ttc_minor' => 12345,
+            'price_ht_minor' => 10331,
         ]))->toApi();
 
         self::assertArrayNotHasKey('vatRate', $payload);
         self::assertArrayNotHasKey('vat_rate', $payload);
         self::assertArrayNotHasKey('salePriceTtc', $payload);
         self::assertArrayNotHasKey('sale_price_ttc_minor', $payload);
+        self::assertArrayNotHasKey('priceHt', $payload);
+        self::assertArrayNotHasKey('price_ht_minor', $payload);
         self::assertStringNotContainsString('19.5', (string) json_encode($payload));
         self::assertStringNotContainsString('12345', (string) json_encode($payload));
+        self::assertStringNotContainsString('10331', (string) json_encode($payload));
     }
 
     public function testFromRowFallsBackToNullWhenThePricingColumnsAreAbsent(): void
     {
         $row = $this->row();
-        unset($row['vat_rate'], $row['sale_price_ttc_minor']);
+        unset($row['vat_rate'], $row['sale_price_ttc_minor'], $row['price_ht_minor']);
 
         $view = StorefrontProductView::fromRow($row);
         self::assertNull($view->vatRate);
         self::assertNull($view->salePriceTtc);
+        self::assertNull($view->priceHt);
     }
 
     /**

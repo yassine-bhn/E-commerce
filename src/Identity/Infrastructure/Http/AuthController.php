@@ -10,11 +10,14 @@ use App\Identity\Application\Command\ResetPassword;
 use App\Identity\Domain\Model\EmailAlreadyUsedException;
 use App\Identity\Domain\Model\InvalidPasswordResetTokenException;
 use App\Identity\Infrastructure\Security\CustomerUser;
+use App\Shared\Infrastructure\Http\RateLimitChecker;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Uid\Uuid;
@@ -24,6 +27,9 @@ final class AuthController
 {
     public function __construct(
         private MessageBusInterface $commandBus,
+        #[Target('password_reset')]
+        private RateLimiterFactoryInterface $passwordResetLimiter,
+        private RateLimitChecker $rateLimitChecker,
     ) {
     }
 
@@ -98,6 +104,11 @@ final class AuthController
     #[Route('/forgot-password', name: 'identity_forgot_password', methods: ['POST'])]
     public function forgotPassword(Request $request): JsonResponse
     {
+        // F1 R2 — password-reset requests are a brute-force/enumeration surface.
+        if (null !== $limitResponse = $this->rateLimitChecker->check($this->passwordResetLimiter, $request)) {
+            return $limitResponse;
+        }
+
         $payload = json_decode($request->getContent(), true);
 
         if (!is_array($payload)) {
@@ -119,6 +130,11 @@ final class AuthController
     #[Route('/reset-password', name: 'identity_reset_password', methods: ['POST'])]
     public function resetPassword(Request $request): JsonResponse
     {
+        // F1 R2 — token-guessing surface: same per-IP budget as the request step.
+        if (null !== $limitResponse = $this->rateLimitChecker->check($this->passwordResetLimiter, $request)) {
+            return $limitResponse;
+        }
+
         $payload = json_decode($request->getContent(), true);
 
         if (!is_array($payload)) {
@@ -157,7 +173,9 @@ final class AuthController
         throw new \LogicException('The login route is handled by the security authenticator.');
     }
 
-    #[Route('/logout', name: 'identity_logout', methods: ['POST', 'GET'])]
+    // F1 R6 — POST-only: the CrossSiteRequestGuardSubscriber covers POST mutations
+    // (origin allow-list), so a forced-logout CSRF via GET is no longer possible.
+    #[Route('/logout', name: 'identity_logout', methods: ['POST'])]
     public function logout(): never
     {
         throw new \LogicException('The logout route is handled by the security firewall.');
