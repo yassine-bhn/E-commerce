@@ -67,14 +67,17 @@ final class AdminProductPricingWriteTest extends WebTestCase
         $client->jsonRequest('POST', '/api/v1/admin/catalog/products', $this->payload($slug, [
             'vatRate' => '19.5',
             'salePriceTtc' => '  12.345  ',
+            'priceHt' => '10.331',
         ]));
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
         $body = $this->json($client);
         self::assertSame(19.5, $body['vatRate']);
         self::assertSame(12345, $body['salePriceTtc']);
+        self::assertSame(10331, $body['priceHt']);
         self::assertSame(19.5, $this->storedVatRate($slug));
         self::assertSame(12345, $this->storedSalePriceTtc($slug));
+        self::assertSame(10331, $this->storedPriceHt($slug));
     }
 
     public function testCreationAcceptsNumericVatRateAndIntegerSalePrice(): void
@@ -390,6 +393,16 @@ final class AdminProductPricingWriteTest extends WebTestCase
     {
         $value = $this->connection()->fetchOne(
             'SELECT sale_price_ttc_minor FROM storefront_product_view WHERE slug = :slug',
+            ['slug' => $slug],
+        );
+
+        return false === $value || null === $value ? null : (int) $value;
+    }
+
+    private function storedPriceHt(string $slug): ?int
+    {
+        $value = $this->connection()->fetchOne(
+            'SELECT price_ht_minor FROM storefront_product_view WHERE slug = :slug',
             ['slug' => $slug],
         );
 

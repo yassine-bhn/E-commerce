@@ -11,11 +11,14 @@ use App\Catalog\Infrastructure\ReadModel\ProductReviewsPage;
 use App\Shared\Application\Pagination\InvalidCursorException;
 use App\Shared\Infrastructure\Http\ListQueryParams;
 use App\Shared\Infrastructure\Http\MessengerQuery;
+use App\Shared\Infrastructure\Http\RateLimitChecker;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Uid\Uuid;
 
@@ -25,6 +28,9 @@ final class StorefrontReviewController
     public function __construct(
         private MessageBusInterface $commandBus,
         private MessengerQuery $queries,
+        #[Target('review_submission')]
+        private RateLimiterFactoryInterface $reviewSubmissionLimiter,
+        private RateLimitChecker $rateLimitChecker,
     ) {
     }
 
@@ -62,6 +68,11 @@ final class StorefrontReviewController
     #[Route('', name: 'storefront_reviews_create', methods: ['POST'])]
     public function create(string $slug, Request $request): JsonResponse
     {
+        // F1 R3 — reviews are anonymous and unmoderated: cap submission rate per IP.
+        if (null !== $limitResponse = $this->rateLimitChecker->check($this->reviewSubmissionLimiter, $request)) {
+            return $limitResponse;
+        }
+
         /** @var array<string, mixed> $body */
         $body = json_decode($request->getContent(), true) ?? [];
 

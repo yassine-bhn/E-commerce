@@ -55,11 +55,11 @@ final class DbalAdminProductStore implements ProductPublicationStore, ProductRev
                 'INSERT INTO storefront_product_view (
                     id, slug, name, brand, ref, supplier_reference, category_slug, subcategory, price_minor,
                     old_price_minor, currency, stock, material, dims, image_path, rating, reviews, is_new, is_best,
-                    headrest, description, variants, published, vat_rate, sale_price_ttc_minor
+                    headrest, description, variants, published, vat_rate, sale_price_ttc_minor, price_ht_minor
                 ) VALUES (
                     :id, :slug, :name, :brand, :ref, :supplier_reference, :category, :sub, :price,
                     :old_price, \'TND\', :stock, :material, :dims, :image, 0, 0, :is_new, :is_best,
-                    :headrest, :description, :variants, false, :vat_rate, :sale_price_ttc_minor
+                    :headrest, :description, :variants, false, :vat_rate, :sale_price_ttc_minor, :price_ht_minor
                 )',
                 ['id' => Uuid::v7()->toRfc4122()] + $this->parameters($draft, $brand),
                 $this->types(),
@@ -91,7 +91,7 @@ final class DbalAdminProductStore implements ProductPublicationStore, ProductRev
                 old_price_minor = :old_price, stock = :stock, material = :material,
                 dims = :dims, image_path = :image, is_new = :is_new, is_best = :is_best, headrest = :headrest,
                 description = :description, variants = :variants,
-                vat_rate = :vat_rate, sale_price_ttc_minor = :sale_price_ttc_minor
+                vat_rate = :vat_rate, sale_price_ttc_minor = :sale_price_ttc_minor, price_ht_minor = :price_ht_minor
               WHERE slug = :slug',
             $this->parameters($draft, $brand),
             $this->types(),
@@ -199,6 +199,7 @@ final class DbalAdminProductStore implements ProductPublicationStore, ProductRev
             'variants' => json_encode($draft->variants, JSON_THROW_ON_ERROR),
             'vat_rate' => $draft->vatRate,
             'sale_price_ttc_minor' => $draft->salePriceTtcMinor,
+            'price_ht_minor' => $draft->priceHtMinor,
         ];
     }
 
@@ -212,6 +213,8 @@ final class DbalAdminProductStore implements ProductPublicationStore, ProductRev
             'is_best' => ParameterType::BOOLEAN,
             'headrest' => ParameterType::BOOLEAN,
             'vat_rate' => ParameterType::STRING,
+            'sale_price_ttc_minor' => ParameterType::INTEGER,
+            'price_ht_minor' => ParameterType::INTEGER,
         ];
     }
 

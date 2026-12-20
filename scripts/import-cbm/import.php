@@ -79,6 +79,8 @@ foreach ($batches as $bi => $batch) {
             $csvRef = trim((string) ($row['csv_ref'] ?? ''));
             $name = (string) ($row['csv_name'] ?? '');
             $priceHt = (string) ($row['csv_price_ht'] ?? '');
+            $priceTtc = (string) ($row['csv_price_ttc'] ?? '');
+            $vatRaw = (string) ($row['csv_vat'] ?? '');
             $stockQtyRaw = $row['csv_stock_qty'] ?? '';
             $ean = trim((string) ($row['csv_ean'] ?? ''));
             $csvDesc = trim((string) ($row['csv_description'] ?? ''));
@@ -101,6 +103,12 @@ foreach ($batches as $bi => $batch) {
             if (null === $priceMinor) {
                 throw new RuntimeException("Bad price for {$cbmRef}: {$priceHt}");
             }
+
+            $vatRate = null;
+            if ('' !== trim($vatRaw)) {
+                $vatRate = (float) $vatRaw;
+            }
+            $salePriceTtcMinor = toMillimes($priceTtc);
 
             $stockQty = ('' === $stockQtyRaw || null === $stockQtyRaw) ? null : (int) $stockQtyRaw;
             if (null !== $stockQty && $stockQty < 0) {
@@ -187,7 +195,8 @@ foreach ($batches as $bi => $batch) {
                     videos = '[]'::json, compatible_products = '[]'::json,
                     characteristics = :characteristics, technical_info = :tech_info,
                     technical_data = :tech_data,
-                    variants = '[]'::json, stock_quantity = :sq, ean = :ean
+                    variants = '[]'::json, stock_quantity = :sq, ean = :ean,
+                    vat_rate = :vat_rate, sale_price_ttc_minor = :sale_ttc
                   WHERE slug = :slug";
                 $st = $pdo->prepare($sql);
                 $st->execute([
@@ -209,6 +218,8 @@ foreach ($batches as $bi => $batch) {
                     ':stock' => $stock,
                     ':sq' => $stockQty,
                     ':ean' => $eanVal,
+                    ':vat_rate' => $vatRate,
+                    ':sale_ttc' => $salePriceTtcMinor,
                     ':slug' => $slug,
                 ]);
             } else {
@@ -219,13 +230,15 @@ foreach ($batches as $bi => $batch) {
                     stock_quantity, approval_status, submitted_by, submitted_at, reviewed_by,
                     reviewed_at, rejection_reason, published, images, categories, colors,
                     attributes, ean, weight, dimensions, downloads, videos, compatible_products,
-                    characteristics, technical_info, technical_data, additional_images
+                    characteristics, technical_info, technical_data, additional_images,
+                    vat_rate, sale_price_ttc_minor
                 ) VALUES (
                     gen_random_uuid(), :slug, :name, 'CBM', :ref, :sr, :cat, :sub,
                     :price, NULL, 'TND', :stock, '', '', :image, 0, 0, true, false, false, :description,
                     '[]'::json, :sq, 'PENDING_APPROVAL', :actor, now(), NULL, NULL, NULL,
                     false, :images, '[]'::json, :colors, :attributes, :ean, NULL, NULL,
-                    '[]'::json, '[]'::json, '[]'::json, :characteristics, :tech_info, :tech_data, :additional
+                    '[]'::json, '[]'::json, '[]'::json, :characteristics, :tech_info, :tech_data, :additional,
+                    :vat_rate, :sale_ttc
                 )";
                 $st = $pdo->prepare($sql);
                 $st->execute([
@@ -248,6 +261,8 @@ foreach ($batches as $bi => $batch) {
                     ':stock' => $stock,
                     ':sq' => $stockQty,
                     ':ean' => $eanVal,
+                    ':vat_rate' => $vatRate,
+                    ':sale_ttc' => $salePriceTtcMinor,
                     ':actor' => $actor,
                 ]);
             }

@@ -21,6 +21,10 @@ security:
         main:
             lazy: true
             provider: customer_provider
+            # F1 R1 — throttle repeated login attempts per username+IP (Symfony native
+            # LoginThrottlingListener wraps every authenticator; 16th attempt -> 429).
+            login_throttling:
+                limiter: Symfony\Component\Security\Http\RateLimiter\DefaultLoginRateLimiter
             entry_point: App\Identity\Infrastructure\Security\LoginAuthenticator
             access_denied_handler: App\Identity\Infrastructure\Security\JsonAccessDeniedHandler
             custom_authenticators:

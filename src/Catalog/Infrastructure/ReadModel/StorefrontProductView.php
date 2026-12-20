@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Catalog\Infrastructure\ReadModel;
 
+use App\Shared\Domain\Pricing\PriceCalculator;
+
 final readonly class StorefrontProductView
 {
     /**
@@ -37,7 +39,16 @@ final readonly class StorefrontProductView
         public ?string $supplierReference = null,
         public ?float $vatRate = null,
         public ?int $salePriceTtc = null,
+        public ?int $priceHt = null,
     ) {
+    }
+
+    /**
+     * Returns true when the product has no published price (price-on-request).
+     */
+    public function isPriceOnRequest(): bool
+    {
+        return PriceCalculator::isPriceOnRequest($this->priceMinor);
     }
 
     /**
@@ -71,12 +82,14 @@ final readonly class StorefrontProductView
             'isNew' => $this->isNew,
             'best' => $this->isBest,
             'description' => $this->description,
+            'priceOnRequest' => $this->isPriceOnRequest(),
         ];
     }
 
     /**
      * Admin projection: the storefront fields plus the numeric quantity operators edit (O-01),
-     * and the supplier's own reference, which the customer-facing payload never carries.
+     * the supplier's own reference, and the admin-only pricing breakdown (`vatRate`,
+     * `salePriceTtc`, `priceHt`) which customer-facing payloads never carry.
      *
      * @return array<string, mixed>
      */
@@ -87,6 +100,7 @@ final readonly class StorefrontProductView
         $payload['supplierReference'] = $this->supplierReference;
         $payload['vatRate'] = $this->vatRate;
         $payload['salePriceTtc'] = $this->salePriceTtc;
+        $payload['priceHt'] = $this->priceHt;
 
         return $payload;
     }
@@ -132,6 +146,7 @@ final readonly class StorefrontProductView
             isset($row['supplier_reference']) ? (string) $row['supplier_reference'] : null,
             isset($row['vat_rate']) ? (float) $row['vat_rate'] : null,
             isset($row['sale_price_ttc_minor']) ? (int) $row['sale_price_ttc_minor'] : null,
+            isset($row['price_ht_minor']) ? (int) $row['price_ht_minor'] : null,
         );
     }
 }
