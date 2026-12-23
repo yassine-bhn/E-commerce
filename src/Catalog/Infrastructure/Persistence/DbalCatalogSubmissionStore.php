@@ -23,6 +23,7 @@ use App\Catalog\Domain\Model\CatalogSubmission;
 use App\Catalog\Domain\Model\CatalogSubmissionKind;
 use App\Catalog\Domain\Model\CatalogSubmissionNotFoundException;
 use App\Catalog\Domain\Model\CatalogSubmissionNotOwnedException;
+use App\Catalog\Domain\Model\ProductImageRequiredException;
 use App\Catalog\Domain\Repository\CatalogSubmissionRepository;
 use App\Catalog\Infrastructure\Projection\ProjectStorefrontApproval;
 use App\Shared\Domain\Outbox\OutboxPort;
@@ -200,6 +201,11 @@ final class DbalCatalogSubmissionStore implements CatalogSubmissionCreator, Cata
         return $this->connection->transactional(function () use ($kind, $slug, $decision, $reviewerId, $reason, $now): CatalogSubmission {
             $submission = $this->lock($kind, $slug);
 
+            // A product without a picture can only be refused or left waiting: it is never approved.
+            if (CatalogDecision::Approve === $decision && !$this->hasRequiredImage($kind, $slug)) {
+                throw ProductImageRequiredException::forSlug($slug);
+            }
+
             $submission->decide($decision, $reviewerId, $reason, $now);
             $this->persist($submission);
 
@@ -250,6 +256,32 @@ final class DbalCatalogSubmissionStore implements CatalogSubmissionCreator, Cata
 
         return $this->connection->transactional(function () use ($kind, $slug, $actorId, $now): CatalogSubmission {
             $submission = $this->lock($kind, $slug);
+
+            // The reviewer's own save approves automatically, except for a product with no picture:
+            // it stays in (or returns to) the review queue until a photo is attached and it is approved.
+            if (!$this->hasRequiredImage($kind, $slug)) {
+                if (!$submission->ownerModified($now)) {
+                    return $submission;
+                }
+
+                $this->persist($submission);
+                $this->outbox->append(
+                    'catalog_submission',
+                    $this->aggregateId($kind, $slug),
+                    [new CatalogSubmissionReopened(
+                        Uuid::v7()->toRfc4122(),
+                        $kind->value,
+                        $slug,
+                        $actorId,
+                        $submission->status()->value,
+                        null,
+                        $now,
+                    )],
+                );
+                $this->projector->project($submission);
+
+                return $submission;
+            }
 
             if (!$submission->reviewerSave($actorId, $now)) {
                 return $submission;
@@ -413,6 +445,24 @@ final class DbalCatalogSubmissionStore implements CatalogSubmissionCreator, Cata
         }
 
         return $this->hydrate($kind, $row);
+    }
+
+    /**
+     * Only products carry the rule: every other kind has no picture requirement. A missing view
+     * row counts as "no picture", so nothing can be approved on top of an absent product.
+     */
+    private function hasRequiredImage(CatalogSubmissionKind $kind, string $slug): bool
+    {
+        if (CatalogSubmissionKind::Product !== $kind) {
+            return true;
+        }
+
+        $path = $this->connection->fetchOne(
+            'SELECT image_path FROM storefront_product_view WHERE slug = :slug',
+            ['slug' => $slug],
+        );
+
+        return is_string($path) && '' !== trim($path);
     }
 
     /** @param array<string, mixed> $row */
