@@ -14,6 +14,7 @@ use App\Catalog\Domain\Model\CatalogDecision;
 use App\Catalog\Domain\Model\CatalogSubmissionKind;
 use App\Catalog\Domain\Model\CatalogSubmissionNotFoundException;
 use App\Catalog\Domain\Model\CatalogSubmissionNotOwnedException;
+use App\Catalog\Domain\Model\ProductImageRequiredException;
 use App\Identity\Infrastructure\Security\CustomerUser;
 use App\Shared\Application\Pagination\Page;
 use App\Shared\Infrastructure\Http\ListQueryParams;
@@ -206,6 +207,10 @@ final class AdminCatalogSubmissionController
 
         if ($error instanceof CatalogSubmissionNotOwnedException) {
             return new JsonResponse(['error' => 'Forbidden', 'message' => $error->getMessage()], Response::HTTP_FORBIDDEN);
+        }
+
+        if ($error instanceof ProductImageRequiredException) {
+            return new JsonResponse(['error' => $error->getMessage(), 'code' => 'product-image-required'], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         if ($error instanceof ApprovalTransitionRefusedException) {

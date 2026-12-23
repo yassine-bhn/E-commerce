@@ -286,7 +286,7 @@ final class AdminProductController
         }
 
         $image = $this->text($body['image'] ?? null);
-        if ('' === $image || strlen($image) > 255 || 1 !== preg_match('#^(/[A-Za-z0-9._/-]+|https?://\S+)$#', $image)) {
+        if ('' !== $image && (strlen($image) > 255 || 1 !== preg_match('#^(/[A-Za-z0-9._/-]+|https?://\S+)$#', $image))) {
             return 'The image must be a site path (/photo.jpg) or an http(s) URL (255 characters max).';
         }
 
