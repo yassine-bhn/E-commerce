@@ -75,6 +75,16 @@ final class ProductImageRequiredTest extends WebTestCase
 
         self::assertSame('PENDING_APPROVAL', $this->storedStatus($slug));
 
+        // Approval queue reports image: null while the product has no picture.
+        $superClient->request('GET', '/api/v1/admin/catalog/submissions/products?status=pending_approval&q='.$slug);
+        self::assertSame(Response::HTTP_OK, $this->responseStatus($superClient));
+        $queueBefore = $this->json($superClient);
+        self::assertIsArray($queueBefore['items'] ?? null);
+        self::assertCount(1, $queueBefore['items']);
+        self::assertIsArray($queueBefore['items'][0] ?? null);
+        self::assertArrayHasKey('image', $queueBefore['items'][0]);
+        self::assertNull($queueBefore['items'][0]['image']);
+
         // 2. Storefront never shows it.
         $superClient->request('GET', '/api/v1/storefront/products/'.$slug);
         self::assertSame(Response::HTTP_NOT_FOUND, $this->responseStatus($superClient));
@@ -99,6 +109,20 @@ final class ProductImageRequiredTest extends WebTestCase
         $adminClient->jsonRequest('PUT', '/api/v1/admin/catalog/products/'.$slug, $this->productPayload($slug, '/uploads/products/photo.jpg'));
         self::assertSame(Response::HTTP_OK, $this->responseStatus($adminClient));
         self::assertSame('PENDING_APPROVAL', $this->storedStatus($slug));
+
+        // Approval queue and detail now expose the attached image so the reviewer UI sees it.
+        $superClient->request('GET', '/api/v1/admin/catalog/submissions/products?status=pending_approval&q='.$slug);
+        self::assertSame(Response::HTTP_OK, $this->responseStatus($superClient));
+        $queueAfter = $this->json($superClient);
+        self::assertIsArray($queueAfter['items'] ?? null);
+        self::assertCount(1, $queueAfter['items']);
+        self::assertIsArray($queueAfter['items'][0] ?? null);
+        self::assertSame('/uploads/products/photo.jpg', $queueAfter['items'][0]['image'] ?? null);
+
+        $superClient->request('GET', '/api/v1/admin/catalog/submissions/products/'.$slug);
+        self::assertSame(Response::HTTP_OK, $this->responseStatus($superClient));
+        $detailAfter = $this->json($superClient);
+        self::assertSame('/uploads/products/photo.jpg', $detailAfter['image'] ?? null);
 
         // 7. Super admin can now approve and publish it, and it becomes visible on the storefront.
         $superClient->jsonRequest('POST', '/api/v1/admin/catalog/submissions/products/'.$slug.'/approve');

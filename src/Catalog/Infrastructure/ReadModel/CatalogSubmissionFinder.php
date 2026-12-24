@@ -136,13 +136,16 @@ final class CatalogSubmissionFinder
     {
         return match ($kind) {
             CatalogSubmissionKind::Product => 'SELECT s.slug, c.name AS label, c.category_slug, s.approval_status, s.submitted_by,
-                    s.submitted_at, s.reviewed_by, s.reviewed_at, s.rejection_reason, c.published'
+                    s.submitted_at, s.reviewed_by, s.reviewed_at, s.rejection_reason, c.published,
+                    c.image_path, c.additional_images'
                 .$this->from($kind),
             CatalogSubmissionKind::Category => 'SELECT s.slug, c.label, NULL::text AS category_slug, s.approval_status, s.submitted_by,
-                    s.submitted_at, s.reviewed_by, s.reviewed_at, s.rejection_reason, NULL::boolean AS published'
+                    s.submitted_at, s.reviewed_by, s.reviewed_at, s.rejection_reason, NULL::boolean AS published,
+                    NULL::text AS image_path, NULL::text AS additional_images'
                 .$this->from($kind),
             CatalogSubmissionKind::Brand => 'SELECT s.slug, c.name AS label, NULL::text AS category_slug, s.approval_status, s.submitted_by,
-                    s.submitted_at, s.reviewed_by, s.reviewed_at, s.rejection_reason, NULL::boolean AS published'
+                    s.submitted_at, s.reviewed_by, s.reviewed_at, s.rejection_reason, NULL::boolean AS published,
+                    NULL::text AS image_path, NULL::text AS additional_images'
                 .$this->from($kind),
         };
     }
