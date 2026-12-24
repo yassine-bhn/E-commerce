@@ -35,7 +35,7 @@ x-app-environment: &app-environment
   SYMFONY_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12,10.0.0.0/8}
 
 x-backend: &backend
-  image: ${BACKEND_IMAGE:?set BACKEND_IMAGE in .env.prod}:${IMAGE_TAG:?set IMAGE_TAG in .env.prod}
+  image: ${BACKEND_IMAGE:?set BACKEND_IMAGE in .env.prod}:${BACKEND_IMAGE_TAG:-${IMAGE_TAG:?set IMAGE_TAG in .env.prod}}
   environment: *app-environment
   restart: unless-stopped
   logging: *logging
@@ -71,7 +71,7 @@ services:
       disable: true
 
   storefront:
-    image: ${STOREFRONT_IMAGE:?set STOREFRONT_IMAGE in .env.prod}:${IMAGE_TAG:?set IMAGE_TAG in .env.prod}
+    image: ${STOREFRONT_IMAGE:?set STOREFRONT_IMAGE in .env.prod}:${STOREFRONT_IMAGE_TAG:-${IMAGE_TAG:?set IMAGE_TAG in .env.prod}}
     restart: unless-stopped
     logging: *logging
     environment:
@@ -142,7 +142,10 @@ services:
 
 volumes:
   database_data:
+    name: ecommerce-prod_database_data
+    external: true
   meilisearch_data:
   uploads:
+    name: ecommerce-prod_uploads
   caddy_data:
   caddy_config:
