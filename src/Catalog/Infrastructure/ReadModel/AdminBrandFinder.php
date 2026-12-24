@@ -49,7 +49,7 @@ final class AdminBrandFinder
         );
 
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT b.name, b.image_path, COUNT(p.id) AS product_count
+            'SELECT b.name, b.image_path, b.parent_brand, COUNT(p.id) AS product_count
              FROM storefront_brand b
              LEFT JOIN storefront_product_view p ON p.brand = b.name
              '.$where.'
@@ -68,6 +68,7 @@ final class AdminBrandFinder
                 'name' => (string) $row['name'],
                 'productCount' => (int) $row['product_count'],
                 'image' => null === $row['image_path'] ? null : (string) $row['image_path'],
+                'parentBrand' => null === $row['parent_brand'] ? null : (string) $row['parent_brand'],
             ], $rows),
             $query->page->effectivePage(),
             $query->page->effectiveSize(),
