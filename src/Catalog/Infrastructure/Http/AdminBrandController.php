@@ -9,6 +9,7 @@ use App\Catalog\Application\Command\DeleteBrand;
 use App\Catalog\Application\Command\RemoveBrandImage;
 use App\Catalog\Application\Command\RenameBrand;
 use App\Catalog\Application\Command\SetBrandImage;
+use App\Catalog\Application\Command\SetBrandParent;
 use App\Catalog\Application\Query\ListAdminBrands;
 use App\Catalog\Domain\Model\ApprovalTransitionRefusedException;
 use App\Catalog\Domain\Model\BrandAlreadyExistsException;
@@ -170,6 +171,36 @@ final class AdminBrandController
         return new JsonResponse(['name' => $name, 'image' => null]);
     }
 
+    /**
+     * Link or unlink a sub-brand/category (e.g. CBM) to its mother marque (e.g. NOBILIS).
+     */
+    #[Route('/{name}/parent', name: 'admin_catalog_set_brand_parent', methods: ['PUT'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function setParent(string $name, Request $request, #[CurrentUser] CustomerUser $admin): JsonResponse
+    {
+        $body = json_decode($request->getContent(), true);
+        $rawParent = is_array($body) ? ($body['parentBrand'] ?? null) : null;
+        if (null !== $rawParent && !is_string($rawParent)) {
+            return new JsonResponse(['error' => 'parentBrand must be a string or null.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $parentBrand = is_string($rawParent) ? trim($rawParent) : null;
+        if ('' === $parentBrand) {
+            $parentBrand = null;
+        }
+        if (null !== $parentBrand && (mb_strlen($parentBrand) > 64 || str_contains($parentBrand, '/'))) {
+            return new JsonResponse(['error' => 'The mother marque must be 64 characters max, no "/".'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        try {
+            $this->commandBus->dispatch(new SetBrandParent($name, $parentBrand, $admin->getId(), $this->isSuperAdmin($admin)));
+        } catch (HandlerFailedException $exception) {
+            return $this->domainFailure($this->rootCause($exception));
+        }
+
+        return new JsonResponse(['name' => $name, 'parentBrand' => $parentBrand]);
+    }
+
     private function isSuperAdmin(CustomerUser $admin): bool
     {
         return in_array('ROLE_SUPER_ADMIN', $admin->getRoles(), true);
@@ -211,7 +242,7 @@ final class AdminBrandController
             return new JsonResponse(['error' => 'Approval Transition Refused', 'message' => $error->getMessage()], Response::HTTP_CONFLICT);
         }
 
-        if ($error instanceof CatalogImageRejectedException) {
+        if ($error instanceof CatalogImageRejectedException || $error instanceof \InvalidArgumentException) {
             return new JsonResponse(['error' => $error->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 

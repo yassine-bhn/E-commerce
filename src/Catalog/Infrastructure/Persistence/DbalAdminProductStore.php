@@ -138,6 +138,10 @@ final class DbalAdminProductStore implements ProductPublicationStore, ProductRev
      */
     private function canonicalBrandName(string $brand, string $actorId): string
     {
+        if ('' === trim($brand)) {
+            return '';
+        }
+
         $existing = $this->connection->fetchOne(
             'SELECT name FROM storefront_brand WHERE lower(name) = lower(:name)',
             ['name' => $brand],

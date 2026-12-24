@@ -24,7 +24,9 @@ use Meilisearch\Client;
  */
 final class StorefrontProductRepository implements ProductExistencePort
 {
-    private const string COLUMNS = 'id, slug, name, brand, ref, category_slug, subcategory, price_minor, old_price_minor,
+    private const string BRAND_EXPR = "COALESCE(NULLIF((SELECT b.parent_brand FROM storefront_brand b WHERE b.name = storefront_product_view.brand), ''), brand)";
+
+    private const string COLUMNS = 'id, slug, name, '.self::BRAND_EXPR.' AS brand, ref, category_slug, subcategory, price_minor, old_price_minor,
         currency, stock, stock_quantity, material, dims, image_path, additional_images, rating, reviews, is_new, is_best, headrest, description, variants';
 
     /** Storefront projection: never selects the admin-only supplier reference or tax/HT pricing fields. */
@@ -158,6 +160,9 @@ final class StorefrontProductRepository implements ProductExistencePort
         foreach (StorefrontProductSearchQuery::FACETS as $attribute) {
             $values = [];
             foreach ($distribution[$attribute] ?? [] as $label => $count) {
+                if ('brand' === $attribute && '' === $label) {
+                    continue;
+                }
                 $values[$label] = $count;
             }
             $facets[$attribute] = $values;
@@ -231,7 +236,7 @@ final class StorefrontProductRepository implements ProductExistencePort
         }
 
         if (null !== $filters->brand) {
-            $conditions[] = 'brand = :brand';
+            $conditions[] = self::BRAND_EXPR.' = :brand';
             $params['brand'] = $filters->brand;
         }
 

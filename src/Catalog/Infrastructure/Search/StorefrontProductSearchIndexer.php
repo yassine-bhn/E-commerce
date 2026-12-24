@@ -40,9 +40,11 @@ final class StorefrontProductSearchIndexer implements ProductSearchIndexPort
 
     private const int BATCH_SIZE = 500;
 
-    private const string SELECT = 'SELECT slug, name, brand, ref, category_slug, subcategory, price_minor,
+    private const string SELECT = "SELECT slug, name,
+            COALESCE(NULLIF((SELECT b.parent_brand FROM storefront_brand b WHERE b.name = storefront_product_view.brand), ''), brand) AS brand,
+            ref, category_slug, subcategory, price_minor,
             old_price_minor, rating, reviews, is_new, is_best, stock, material, dims, image_path
-        FROM storefront_product_view';
+        FROM storefront_product_view";
 
     public function __construct(
         private readonly Connection $connection,

@@ -191,7 +191,7 @@ final class StorefrontReferenceRepository
                 'image' => null === $row['image_path'] ? null : (string) $row['image_path'],
             ],
             $this->connection->fetchAllAssociative(
-                "SELECT name, image_path FROM storefront_brand WHERE approval_status = 'APPROVED' ORDER BY name ASC",
+                "SELECT name, image_path FROM storefront_brand WHERE approval_status = 'APPROVED' AND parent_brand IS NULL ORDER BY name ASC",
             ),
         );
     }

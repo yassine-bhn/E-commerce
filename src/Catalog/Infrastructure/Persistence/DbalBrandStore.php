@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Catalog\Infrastructure\Persistence;
 
 use App\Catalog\Application\Port\BrandImageStore;
+use App\Catalog\Application\Port\BrandParentStore;
 use App\Catalog\Application\Port\BrandReader;
 use App\Catalog\Application\Port\BrandStore;
 use App\Catalog\Application\Port\CatalogAuditPort;
@@ -23,7 +24,7 @@ use Doctrine\DBAL\Connection;
  * follows through the submission store (the one owner of that table), and the audit entry lands
  * in the same transaction the command-bus middleware opened.
  */
-final class DbalBrandStore implements BrandReader, BrandStore, BrandImageStore
+final class DbalBrandStore implements BrandReader, BrandStore, BrandImageStore, BrandParentStore
 {
     public function __construct(
         private Connection $connection,
@@ -145,6 +146,55 @@ final class DbalBrandStore implements BrandReader, BrandStore, BrandImageStore
             $name,
             $actorId,
         );
+    }
+
+    public function setParent(string $name, ?string $parentBrand, string $actorId, bool $actorIsSuperAdmin): array
+    {
+        $this->access->authorize(CatalogSubmissionKind::Brand, $name, $actorId, $actorIsSuperAdmin);
+
+        $targetParent = null === $parentBrand ? null : trim($parentBrand);
+        if ('' === $targetParent) {
+            $targetParent = null;
+        }
+
+        if (null !== $targetParent) {
+            if (strtolower($targetParent) === strtolower($name)) {
+                throw new \InvalidArgumentException('A brand cannot be its own mother marque.');
+            }
+
+            $canonicalParent = $this->connection->fetchOne(
+                'SELECT name FROM storefront_brand WHERE lower(name) = lower(:parent)',
+                ['parent' => $targetParent],
+            );
+            if (!is_string($canonicalParent)) {
+                throw BrandNotFoundException::forName($targetParent);
+            }
+            $targetParent = $canonicalParent;
+        }
+
+        $updated = $this->connection->executeStatement(
+            'UPDATE storefront_brand SET parent_brand = :parent WHERE name = :name',
+            ['parent' => $targetParent, 'name' => $name],
+        );
+        if (0 === $updated) {
+            throw BrandNotFoundException::forName($name);
+        }
+
+        $this->audit->record(
+            'CATALOG_BRAND_PARENT_SET',
+            CatalogSubmissionKind::Brand->auditTarget(),
+            $name,
+            $actorId,
+            null === $targetParent ? 'Cleared mother marque.' : sprintf('Set mother marque to "%s".', $targetParent),
+        );
+
+        /** @var list<string> $slugs */
+        $slugs = $this->connection->fetchFirstColumn(
+            'SELECT slug FROM storefront_product_view WHERE brand = :name',
+            ['name' => $name],
+        );
+
+        return $slugs;
     }
 
     public function removeImage(string $name, string $actorId, bool $actorIsSuperAdmin): void

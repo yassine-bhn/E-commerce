@@ -214,8 +214,8 @@ final class AdminProductController
         }
 
         $brand = $this->text($body['brand'] ?? null);
-        if ('' === $brand || mb_strlen($brand) > 64) {
-            return 'The brand is required (64 characters max).';
+        if (mb_strlen($brand) > 64) {
+            return 'The brand must be 64 characters max.';
         }
 
         $ref = $this->text($body['ref'] ?? null);
