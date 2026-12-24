@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
@@ -79,6 +80,26 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
             'ip' => $request->getClientIp(),
             'reason' => $exception->getMessage(),
         ]);
+
+        if ($exception instanceof TooManyLoginAttemptsAuthenticationException || $exception instanceof TooManyLoginAttemptsException) {
+            $retryAfterSeconds = $exception instanceof TooManyLoginAttemptsException
+                ? max(1, $exception->retryAfterSeconds)
+                : max(1, ((int) ($exception->getMessageData()['%minutes%'] ?? 1)) * 60);
+
+            $response = new JsonResponse(
+                [
+                    'error' => 'Too Many Requests',
+                    'message' => sprintf('Rate limit exceeded. Please wait %d second(s) before retrying.', $retryAfterSeconds),
+                    'retryAfter' => $retryAfterSeconds,
+                ],
+                Response::HTTP_TOO_MANY_REQUESTS,
+            );
+            $response->headers->set('Retry-After', (string) $retryAfterSeconds);
+            $response->headers->set('X-RateLimit-Remaining', '0');
+            $response->headers->set('X-RateLimit-Retry-After', (string) $retryAfterSeconds);
+
+            return $response;
+        }
 
         return new JsonResponse(['error' => 'Invalid credentials.'], Response::HTTP_UNAUTHORIZED);
     }
