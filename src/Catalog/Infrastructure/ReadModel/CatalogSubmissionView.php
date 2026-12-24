@@ -15,6 +15,7 @@ use App\Catalog\Domain\Model\CatalogSubmissionKind;
  */
 final readonly class CatalogSubmissionView implements \JsonSerializable
 {
+    /** @param list<string> $additionalImages */
     public function __construct(
         public CatalogSubmissionKind $kind,
         public string $slug,
@@ -27,6 +28,8 @@ final readonly class CatalogSubmissionView implements \JsonSerializable
         public ?string $rejectionReason,
         public ?bool $published = null,
         public ?string $categorySlug = null,
+        public ?string $image = null,
+        public array $additionalImages = [],
     ) {
     }
 
@@ -45,6 +48,8 @@ final readonly class CatalogSubmissionView implements \JsonSerializable
             rejectionReason: self::text($row['rejection_reason'] ?? null),
             published: null === ($row['published'] ?? null) ? null : filter_var($row['published'], FILTER_VALIDATE_BOOLEAN),
             categorySlug: self::text($row['category_slug'] ?? null),
+            image: self::text($row['image_path'] ?? null),
+            additionalImages: self::images($row['additional_images'] ?? null),
         );
     }
 
@@ -68,6 +73,8 @@ final readonly class CatalogSubmissionView implements \JsonSerializable
             'rejectionReason' => $this->rejectionReason,
             'published' => $this->published,
             'categorySlug' => $this->categorySlug,
+            'image' => $this->image,
+            'additionalImages' => $this->additionalImages,
         ];
     }
 
@@ -79,7 +86,19 @@ final readonly class CatalogSubmissionView implements \JsonSerializable
 
     private static function text(mixed $value): ?string
     {
-        return is_string($value) && '' !== $value ? $value : null;
+        return is_string($value) && '' !== trim($value) ? $value : null;
+    }
+
+    /** @return list<string> */
+    private static function images(mixed $value): array
+    {
+        if (!is_string($value) || '' === $value) {
+            return [];
+        }
+
+        $decoded = json_decode($value, true);
+
+        return is_array($decoded) ? array_values(array_map(strval(...), $decoded)) : [];
     }
 
     private static function moment(mixed $value): ?string
