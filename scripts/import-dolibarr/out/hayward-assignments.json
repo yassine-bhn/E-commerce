@@ -1,0 +1,116 @@
+[
+ {
+  "slug": "1041000097",
+  "ref": "000868",
+  "name": "KIT DE FILTRATION 10M3/H +POMPE MAX FLOW S210T8107 HYWARD",
+  "had_description": false,
+  "marque": "HAYWARD",
+  "code": "S210T8107",
+  "source_name": "Groupes de Filtration de Piscine",
+  "tier": "code",
+  "description": "",
+  "attributes": {},
+  "image_urls": [
+   "https://cdn.hayward.fr/production/media/9/6/967e80.png"
+  ],
+  "pdf_urls": [
+   "https://www.hayward.fr/document/64/fiches-produit-groupes-de-filtration.pdf",
+   "https://www.hayward.fr/document/1238/pieces-detachees-groupes-de-filtration.pdf"
+  ]
+ },
+ {
+  "slug": "1041000071",
+  "ref": "000869",
+  "name": "KIT DE FILTRATION 14 M3/H +POMPE MAX FLOW S244T8110 HAYWARD",
+  "had_description": false,
+  "marque": "HAYWARD",
+  "code": "S244T8110",
+  "source_name": "Groupes de Filtration de Piscine",
+  "tier": "code",
+  "description": "",
+  "attributes": {},
+  "image_urls": [
+   "https://cdn.hayward.fr/production/media/9/6/967e80.png"
+  ],
+  "pdf_urls": [
+   "https://www.hayward.fr/document/64/fiches-produit-groupes-de-filtration.pdf",
+   "https://www.hayward.fr/document/1238/pieces-detachees-groupes-de-filtration.pdf"
+  ]
+ },
+ {
+  "slug": "1041000034",
+  "ref": "000872",
+  "name": "FILTRE A SABLE 15M3/H PROSIDE S244SXE HAYWARD",
+  "had_description": false,
+  "marque": "HAYWARD",
+  "code": "S244SXE",
+  "source_name": "Filtre ProSeries™ HB Side /HB Top",
+  "tier": "code",
+  "description": "",
+  "attributes": {},
+  "image_urls": [
+   "https://cdn.hayward.fr/production/media/3/1/9/8/21bf48.png"
+  ],
+  "pdf_urls": [
+   "https://www.hayward.fr/document/57/fiches-produit-filtre-proseries-hb-side-hb-top.pdf",
+   "https://www.hayward.fr/document/60/pieces-detachees-filtre-proseries-hb-side-hb-top.pdf"
+  ]
+ },
+ {
+  "slug": "1041000246",
+  "ref": "000881",
+  "name": "ELECTROLYSEUR SEL HAYWARD 16GR/H 60M3/H AQR-FLO-AD16",
+  "had_description": false,
+  "marque": "HAYWARD",
+  "code": "AD16",
+  "source_name": "Électrolyseur AquaRite® Flo Advanced",
+  "tier": "code",
+  "description": "",
+  "attributes": {},
+  "image_urls": [
+   "https://cdn.hayward.fr/production/media/7/5/8/59c067.png"
+  ],
+  "pdf_urls": [
+   "https://www.hayward.fr/document/119/fiches-produit-electrolyseur-aquarite-flo-advanced.pdf",
+   "https://www.hayward.fr/document/120/notices-techniques-electrolyseur-aquarite-flo-advanced.pdf"
+  ]
+ },
+ {
+  "slug": "1041000247",
+  "ref": "000882",
+  "name": "ELECTROLYSEUR SEL HAYWARD 22GR/H 90M3/H AQR -FLO AD22",
+  "had_description": false,
+  "marque": "HAYWARD",
+  "code": "AD22",
+  "source_name": "Électrolyseur AquaRite® Flo Advanced",
+  "tier": "code",
+  "description": "",
+  "attributes": {},
+  "image_urls": [
+   "https://cdn.hayward.fr/production/media/7/5/8/59c067.png"
+  ],
+  "pdf_urls": [
+   "https://www.hayward.fr/document/119/fiches-produit-electrolyseur-aquarite-flo-advanced.pdf",
+   "https://www.hayward.fr/document/120/notices-techniques-electrolyseur-aquarite-flo-advanced.pdf"
+  ]
+ },
+ {
+  "slug": "1041000248",
+  "ref": "000883",
+  "name": "ELECTROLYSEUR SEL HAYWARD 33GR/H 150HM3/H AQR-FLO-AD33",
+  "had_description": false,
+  "marque": "HAYWARD",
+  "code": "AD33",
+  "source_name": "Électrolyseur AquaRite® Flo Advanced",
+  "tier": "code",
+  "description": "",
+  "attributes": {},
+  "image_urls": [
+   "https://cdn.hayward.fr/production/media/7/5/8/59c067.png"
+  ],
+  "pdf_urls": [
+   "https://www.hayward.fr/document/119/fiches-produit-electrolyseur-aquarite-flo-advanced.pdf",
+   "https://www.hayward.fr/document/120/notices-techniques-electrolyseur-aquarite-flo-advanced.pdf"
+  ]
+ }
+]
