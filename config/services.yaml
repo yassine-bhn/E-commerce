@@ -254,6 +254,7 @@ services:
     Meilisearch\Client:
         arguments:
             $url: '%env(MEILISEARCH_URL)%'
+            $apiKey: '%env(default::MEILISEARCH_API_KEY)%'
 
     # spec-run-9 (R1/R2) — the WhatsApp contact is configuration-only: the number and the default
     # message reach the read handler through #[Autowire('%env(...)%')] on its constructor, so no

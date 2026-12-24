@@ -25,6 +25,7 @@ x-app-environment: &app-environment
   DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@database:5432/${POSTGRES_DB:?}?serverVersion=16&charset=utf8
   MESSENGER_TRANSPORT_DSN: doctrine://default?queue_name=async
   MEILISEARCH_URL: http://meilisearch:7700
+  MEILISEARCH_API_KEY: ${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY in .env.prod}
   MAILER_DSN: ${MAILER_DSN:?set MAILER_DSN in .env.prod}
   STOREFRONT_CORS_ORIGIN: ${STOREFRONT_CORS_ORIGIN:?set STOREFRONT_CORS_ORIGIN in .env.prod}
   STOREFRONT_APP_URL: ${STOREFRONT_APP_URL:?set STOREFRONT_APP_URL in .env.prod}

@@ -229,8 +229,12 @@ if [ "$deploy_storefront" = true ]; then
 	"${compose[@]}" up -d --wait storefront
 fi
 
-printf 'release: ensuring edge reverse proxy is running\n'
-"${compose[@]}" up -d edge
+if [ -n "$("${compose[@]}" ps -q app 2>/dev/null || true)" ] && [ -n "$("${compose[@]}" ps -q storefront 2>/dev/null || true)" ]; then
+	printf 'release: ensuring edge reverse proxy is running\n'
+	"${compose[@]}" up -d edge
+else
+	printf 'release: skipping edge startup until both app and storefront are deployed\n'
+fi
 
 if [ "$deploy_backend" = true ]; then
 	if ! smoke_ready; then
