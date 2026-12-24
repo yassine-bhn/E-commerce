@@ -226,7 +226,10 @@ fi
 
 if [ "$deploy_storefront" = true ]; then
 	printf 'release: starting storefront service\n'
-	"${compose[@]}" up -d --wait storefront
+	"${compose[@]}" up -d storefront
+	# Start edge before waiting on storefront healthcheck: Next.js SSR fetches the public API URL via edge.
+	printf 'release: ensuring edge reverse proxy is running\n'
+	"${compose[@]}" up -d --no-deps edge
 fi
 
 if [ -n "$("${compose[@]}" ps -q app 2>/dev/null || true)" ] && [ -n "$("${compose[@]}" ps -q storefront 2>/dev/null || true)" ]; then

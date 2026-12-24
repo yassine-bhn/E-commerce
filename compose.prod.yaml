@@ -137,9 +137,9 @@ services:
       - caddy_config:/config
     depends_on:
       app:
-        condition: service_healthy
+        condition: service_started
       storefront:
-        condition: service_healthy
+        condition: service_started
 
 volumes:
   database_data:
