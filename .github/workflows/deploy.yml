@@ -67,6 +67,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@v4
 
@@ -87,6 +90,9 @@ jobs:
           ssh -i ~/.ssh/id_ed25519 "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}" "chmod +x '${{ vars.DEPLOY_PATH }}/deploy/release.sh' '${{ vars.DEPLOY_PATH }}/deploy/rollback.sh'"
 
       - name: Run deploy/release.sh backend with this commit
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           ssh -i ~/.ssh/id_ed25519 "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}" \
-            "cd '${{ vars.DEPLOY_PATH }}' && ./deploy/release.sh backend '${{ github.sha }}'"
+            "set -euo pipefail; tmpcfg=\$(mktemp -d); trap 'rm -rf \"\$tmpcfg\"' EXIT; IFS= read -r token; printf '%s\n' \"\$token\" | DOCKER_CONFIG=\"\$tmpcfg\" docker login ghcr.io -u '${{ github.actor }}' --password-stdin; unset token; cd '${{ vars.DEPLOY_PATH }}' && DOCKER_CONFIG=\"\$tmpcfg\" ./deploy/release.sh backend '${{ github.sha }}'" <<<"$GHCR_TOKEN"
