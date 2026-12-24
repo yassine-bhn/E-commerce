@@ -5,7 +5,7 @@ name: CI
 # tests.yml is the non-fail-fast companion: it runs every suite and lists the failing tests.
 on:
   push:
-    branches: [develop, main]
+    branches: [develop, main, prod]
   pull_request:
   workflow_dispatch:
 

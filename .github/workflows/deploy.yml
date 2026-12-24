@@ -3,7 +3,7 @@ name: Deploy
 # Publishes the production backend image to GHCR and deploys it to the VPS when DEPLOY_ENABLED=true.
 on:
   push:
-    branches: [develop]
+    branches: [prod]
     tags: ['v*']
   workflow_dispatch:
 
