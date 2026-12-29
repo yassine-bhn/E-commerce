@@ -21,7 +21,7 @@ ARGS ?=
 
 .PHONY: help build up down ps logs sh composer install console migrate migrate-test \
         test test-unit test-integration test-projection test-functional test-contract test-architecture test-all \
-        cs cs-fix solid tdd phpstan deptrac infection harness ci db-backup db-restore urls
+        cs cs-fix solid tdd phpstan deptrac coverage-build infection harness ci db-backup db-restore urls
 
 help: ## Show the available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -109,7 +109,7 @@ tdd: ## Run the TDD gate, all suites and infection on changed Domain+Application
 	$(EXEC) vendor/bin/phpunit --testsuite=Functional
 	$(EXEC) vendor/bin/phpunit --testsuite=Contract
 	$(EXEC) vendor/bin/phpunit --testsuite=Architecture
-	$(EXEC) vendor/bin/infection --threads=max --min-msi=85 --min-covered-msi=90
+	$(MAKE) infection ARGS="--threads=max --min-msi=85 --min-covered-msi=90"
 
 cs-fix: up ## Apply the code style fixes
 	$(EXEC) vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php
@@ -120,8 +120,11 @@ phpstan: up ## Run PHPStan
 deptrac: up ## Run the layer dependency analysis
 	$(EXEC) vendor/bin/deptrac analyse --no-progress
 
-infection: up ## Run Infection (needs a coverage driver: docker compose build --build-arg INSTALL_XDEBUG=true app)
-	$(EXEC) vendor/bin/infection --no-progress
+coverage-build: ## Build a separate app image with Xdebug
+	$(COMPOSE) -f compose.yaml -f compose.coverage.yaml build app
+
+infection: up coverage-build ## Run Infection in a disposable coverage container; pass ARGS for filters
+	$(COMPOSE) -f compose.yaml -f compose.coverage.yaml run --rm --no-deps -e XDEBUG_MODE=coverage app vendor/bin/infection --no-progress $(ARGS)
 
 harness: up ## Check the .agents harness integrity
 	$(EXEC) bin/harness-check

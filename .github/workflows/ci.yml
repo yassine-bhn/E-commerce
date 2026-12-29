@@ -158,7 +158,7 @@ jobs:
 
       - name: Infection (thresholds from infection.json.dist)
         if: steps.changed.outputs.files != ''
-        run: docker compose exec -T app vendor/bin/infection --no-progress --filter="${{ steps.changed.outputs.files }}"
+        run: docker compose exec -T -e XDEBUG_MODE=coverage app vendor/bin/infection --no-progress --filter="${{ steps.changed.outputs.files }}"
 
       - name: Skip notice
         if: steps.changed.outputs.files == ''
