@@ -54,17 +54,21 @@ final class PriceCalculator
         }
 
         $normalized = str_replace(',', '.', trim($vatRate));
-        $value = (float) $normalized;
-
-        if ($value < 0) {
-            $value = 0;
-        }
-        if ($value > 100) {
-            $value = 100;
+        if (1 !== preg_match('/^\+?(\d*)(?:\.(\d*))?$/D', $normalized, $parts)) {
+            return 0;
         }
 
-        $hundredths = (int) round($value * 100);
+        $whole = ltrim($parts[1], '0');
+        if (strlen($whole) > 3 || (int) $whole >= 100) {
+            return 10000;
+        }
 
-        return $hundredths < 0 ? 0 : $hundredths;
+        $fraction = $parts[2] ?? '';
+        $hundredths = (int) str_pad(substr($fraction, 0, 2), 2, '0');
+        if (isset($fraction[2]) && $fraction[2] >= '5') {
+            ++$hundredths;
+        }
+
+        return (int) $whole * 100 + $hundredths;
     }
 }

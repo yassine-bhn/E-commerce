@@ -21,7 +21,7 @@ final class ApiRateLimitingTest extends WebTestCase
 
     public function testLoginThrottlingBlocksThe16thAttempt(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $email = sprintf('throttle.%s@example.com', bin2hex(random_bytes(6)));
 
         for ($i = 0; $i < 15; ++$i) {
@@ -35,9 +35,9 @@ final class ApiRateLimitingTest extends WebTestCase
 
     public function testFailedLoginIsLoggedOnTheSecurityChannel(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $logger = self::getContainer()->get('monolog.logger.security');
-        \assert($logger instanceof \Psr\Log\LoggerInterface);
+        \assert($logger instanceof \Monolog\Logger);
         $handler = new TestHandler();
         $logger->pushHandler($handler);
 
@@ -50,7 +50,7 @@ final class ApiRateLimitingTest extends WebTestCase
 
     public function testForgotPasswordLimitsTheSixthRequestPerIp(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $this->resetLimiter('password_reset');
 
         for ($i = 0; $i < 5; ++$i) {
@@ -64,7 +64,7 @@ final class ApiRateLimitingTest extends WebTestCase
 
     public function testReviewSubmissionLimitsTheSixthRequestPerIp(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $this->resetLimiter('review_submission');
 
         for ($i = 0; $i < 5; ++$i) {
@@ -78,7 +78,7 @@ final class ApiRateLimitingTest extends WebTestCase
 
     public function testQuoteRequestLimitsTheSixthRequestPerIp(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $this->resetLimiter('quote_request');
 
         for ($i = 0; $i < 5; ++$i) {
@@ -92,9 +92,19 @@ final class ApiRateLimitingTest extends WebTestCase
 
     public function testLogoutRejectsGet(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $client->request('GET', '/api/v1/auth/logout');
         self::assertResponseStatusCodeSame(Response::HTTP_METHOD_NOT_ALLOWED);
+    }
+
+    private function clientWithFreshLimits(): \Symfony\Bundle\FrameworkBundle\KernelBrowser
+    {
+        $client = static::createClient();
+        /** @var \Symfony\Contracts\Cache\CacheInterface&\Psr\Cache\CacheItemPoolInterface $pool */
+        $pool = static::getContainer()->get('cache.rate_limiter');
+        $pool->clear();
+
+        return $client;
     }
 
     private function resetLimiter(string $name): void

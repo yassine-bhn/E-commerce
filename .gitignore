@@ -47,3 +47,6 @@ __pycache__/
 ###< mimosa security-scanner local state ###
 
 /ZidaneEnergie.code-workspace
+###> deptrac/deptrac ###
+/.deptrac.cache
+###< deptrac/deptrac ###

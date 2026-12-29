@@ -1,4 +1,16 @@
 {
+    "deptrac/deptrac": {
+        "version": "4.7",
+        "recipe": {
+            "repo": "github.com/symfony/recipes-contrib",
+            "branch": "main",
+            "version": "3.0",
+            "ref": "05ab8813714080c7bc915cb10c780e6cfdbdb991"
+        },
+        "files": [
+            "deptrac.yaml"
+        ]
+    },
     "doctrine/deprecations": {
         "version": "1.1",
         "recipe": {
@@ -89,9 +101,6 @@
             "tests/bootstrap.php",
             "bin/phpunit"
         ]
-    },
-    "qossmic/deptrac-shim": {
-        "version": "1.0.2"
     },
     "symfony/asset-mapper": {
         "version": "8.1",
