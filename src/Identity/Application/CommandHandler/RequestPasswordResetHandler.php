@@ -41,22 +41,33 @@ final class RequestPasswordResetHandler
 
         $this->tokens->invalidateActive($customerId);
 
-        $token = bin2hex(random_bytes(32));
-        $this->tokens->issue($customerId, hash('sha256', $token));
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $this->tokens->issue($customerId, hash('sha256', $code));
 
-        $resetUrl = sprintf('%s/reset-password?token=%s', rtrim($this->storefrontAppUrl, '/'), $token);
+        $resetUrl = sprintf('%s/reset-password?token=%s', rtrim($this->storefrontAppUrl, '/'), $code);
 
         $message = (new Email())
             ->from('no-reply@zidaine.tn')
             ->to($email)
-            ->subject('Réinitialisation de votre mot de passe')
-            ->text(sprintf("Pour réinitialiser votre mot de passe, cliquez sur le lien suivant :\n\n%s\n\nCe lien expire dans 1 heure.", $resetUrl))
-            ->html(sprintf('<p>Pour réinitialiser votre mot de passe, cliquez sur le lien suivant :</p><p><a href="%s">Réinitialiser mon mot de passe</a></p><p>Ce lien expire dans 1 heure.</p>', $resetUrl));
+            ->subject('Code de réinitialisation de votre mot de passe')
+            ->text(sprintf(
+                "Votre code de vérification Zidane Energie est : %s\n\nSaisissez ce code sur la page de réinitialisation ou cliquez sur le lien suivant :\n%s\n\nCe code expire dans 1 heure.",
+                $code,
+                $resetUrl,
+            ))
+            ->html(sprintf(
+                '<p>Votre code de vérification Zidane Energie est :</p>'
+                .'<p style="font-size:28px;font-weight:700;letter-spacing:6px;margin:16px 0;">%s</p>'
+                .'<p>Saisissez ce code sur la page de connexion ou <a href="%s">cliquez ici pour réinitialiser votre mot de passe</a>.</p>'
+                .'<p>Ce code expire dans 1 heure. Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet e-mail.</p>',
+                $code,
+                $resetUrl,
+            ));
 
         $this->mailer->send($message);
 
         if ('prod' !== $this->environment) {
-            $this->logger->info('Password reset link generated.', ['url' => $resetUrl]);
+            $this->logger->info('Password reset verification code generated.', ['code' => $code, 'url' => $resetUrl]);
         }
     }
 }
