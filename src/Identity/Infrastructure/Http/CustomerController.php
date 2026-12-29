@@ -9,9 +9,9 @@ use App\Identity\Application\Command\DeleteCustomerAddress;
 use App\Identity\Application\Command\SaveCustomerAddress;
 use App\Identity\Application\Command\UpdateCustomerProfile;
 use App\Identity\Application\Query\GetCustomerProfile;
+use App\Identity\Application\Query\GetLoginUser;
 use App\Identity\Application\Query\ListCustomerAddresses;
 use App\Identity\Domain\Model\EmailAlreadyUsedException;
-use App\Identity\Infrastructure\Security\CustomerProfileUserProvider;
 use App\Identity\Infrastructure\Security\CustomerUser;
 use App\Shared\Application\Pagination\Page;
 use App\Shared\Infrastructure\Http\ListQueryParams;
@@ -32,7 +32,6 @@ final class CustomerController
     public function __construct(
         private MessageBusInterface $commandBus,
         private MessengerQuery $queries,
-        private CustomerProfileUserProvider $userProvider,
         private Security $security,
     ) {
     }
@@ -112,7 +111,7 @@ final class CustomerController
         }
 
         $this->security->login(
-            $this->userProvider->loadUserByIdentifier($user->getUserIdentifier()),
+            $this->queries->dispatch(new GetLoginUser($user->getUserIdentifier())),
             null,
             'main',
         );

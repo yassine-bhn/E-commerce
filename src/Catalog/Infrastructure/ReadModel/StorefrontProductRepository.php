@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Catalog\Infrastructure\ReadModel;
 
+use App\Catalog\Application\Query\ListStorefrontSitemapProducts;
 use App\Catalog\Application\Query\StorefrontProductFilters;
 use App\Catalog\Infrastructure\Search\StorefrontProductSearchIndexer;
 use App\Catalog\Infrastructure\Search\StorefrontProductSearchQuery;
@@ -12,6 +13,7 @@ use App\Shared\Application\Pagination\PageRequest;
 use App\Shared\Application\Port\ProductExistencePort;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Meilisearch\Client;
 
 /**
@@ -87,6 +89,25 @@ final class StorefrontProductRepository implements ProductExistencePort
         }
 
         return StorefrontProductView::fromRow($row);
+    }
+
+    public function sitemapProducts(?string $after): StorefrontSitemapProductsView
+    {
+        $sql = 'SELECT slug FROM storefront_product_view WHERE '.CatalogVisibility::PRODUCT_PUBLIC;
+        $params = ['limit' => ListStorefrontSitemapProducts::LIMIT + 1];
+        $types = ['limit' => ParameterType::INTEGER];
+
+        if (null !== $after) {
+            $sql .= ' AND slug > :after';
+            $params['after'] = $after;
+            $types['after'] = ParameterType::STRING;
+        }
+
+        $slugs = array_map(strval(...), $this->connection->fetchFirstColumn($sql.' ORDER BY slug ASC LIMIT :limit', $params, $types));
+        $hasMore = count($slugs) > ListStorefrontSitemapProducts::LIMIT;
+        $slugs = array_slice($slugs, 0, ListStorefrontSitemapProducts::LIMIT);
+
+        return new StorefrontSitemapProductsView($slugs, $hasMore ? $slugs[count($slugs) - 1] : null);
     }
 
     /**
@@ -201,7 +222,7 @@ final class StorefrontProductRepository implements ProductExistencePort
      * @return array{0: string, 1: array<string, mixed>, 2: array<string, int|string|ArrayParameterType>}
      */
     /**
-     * @return array{string, array<string, mixed>, array<string, ArrayParameterType|\Doctrine\DBAL\ParameterType|\Doctrine\DBAL\Types\Type|string>}
+     * @return array{string, array<string, mixed>, array<string, ArrayParameterType|ParameterType|\Doctrine\DBAL\Types\Type|string>}
      */
     private function sqlConditions(StorefrontProductFilters $filters): array
     {

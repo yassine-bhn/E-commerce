@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Identity\Infrastructure\Security\CustomerUser;
+use App\Tests\Builders\Ordering\TrackedStorefrontProductFixture;
 use Doctrine\DBAL\Connection;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -43,8 +44,7 @@ final class ConfirmOfflinePaymentTest extends WebTestCase
             $connection->executeStatement('DELETE FROM ordering_orders WHERE id = :id', ['id' => $this->orderId]);
         }
         if (null !== $this->slug) {
-            $connection->executeStatement('DELETE FROM inventory_stock WHERE product_slug = :slug', ['slug' => $this->slug]);
-            $connection->executeStatement('DELETE FROM storefront_product_view WHERE slug = :slug', ['slug' => $this->slug]);
+            TrackedStorefrontProductFixture::remove($connection, $this->slug);
         }
         $connection->executeStatement('DELETE FROM customer_profile WHERE id IN (:customer, :admin)', [
             'customer' => self::CUSTOMER_ID,
@@ -249,27 +249,7 @@ final class ConfirmOfflinePaymentTest extends WebTestCase
     private function seedProduct(Connection $connection): void
     {
         $this->slug = 'test-confirm-payment-'.substr(Uuid::v4()->toRfc4122(), 0, 8);
-        $connection->executeStatement(
-            'INSERT INTO storefront_product_view (
-                id, slug, name, brand, ref, category_slug, subcategory, price_minor, old_price_minor, currency,
-                stock, stock_quantity, material, dims, image_path, rating, reviews, is_new, is_best, headrest, description, variants, approval_status, published
-            )
-            SELECT :id, :slug, name, brand, ref, category_slug, subcategory, price_minor, old_price_minor, currency,
-                   stock, 5, material, dims, image_path, rating, reviews, is_new, is_best, headrest, description, variants, approval_status, published
-            FROM storefront_product_view
-            WHERE slug = :source',
-            [
-                'id' => Uuid::v7()->toRfc4122(),
-                'slug' => $this->slug,
-                'source' => 'baignoire-d-code',
-            ],
-        );
-
-        // WP4/R14 — the view is only the cache: the tracked product needs its balance row.
-        $connection->executeStatement(
-            'INSERT INTO inventory_stock (product_slug, on_hand) VALUES (:slug, 5)',
-            ['slug' => $this->slug],
-        );
+        TrackedStorefrontProductFixture::create($connection, $this->slug);
     }
 
     private function seedCustomer(Connection $connection): void

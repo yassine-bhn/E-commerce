@@ -106,7 +106,7 @@ final class AdminBrandImageCrudCycleTest extends WebTestCase
 
         // R4 — read: the list returns the stored reference alongside name and productCount.
         self::assertSame(
-            ['name' => $brand, 'productCount' => 0, 'image' => $first],
+            ['name' => $brand, 'productCount' => 0, 'image' => $first, 'parentBrand' => null],
             $this->listRow($client, $brand),
             'the attached image is read in the admin brand list',
         );
@@ -120,7 +120,7 @@ final class AdminBrandImageCrudCycleTest extends WebTestCase
         self::assertSame($second, $this->imagePath($brand), 'the stored reference equals the new one');
         self::assertNotSame($first, $this->imagePath($brand), 'the old reference is no longer returned');
         self::assertSame(
-            ['name' => $brand, 'productCount' => 0, 'image' => $second],
+            ['name' => $brand, 'productCount' => 0, 'image' => $second, 'parentBrand' => null],
             $this->listRow($client, $brand),
             'the list follows the replacement',
         );
@@ -131,7 +131,7 @@ final class AdminBrandImageCrudCycleTest extends WebTestCase
         self::assertSame(['name' => $brand, 'image' => null], $this->json($client));
         self::assertNull($this->imagePath($brand), 'the image reads back as null');
         self::assertSame(
-            ['name' => $brand, 'productCount' => 0, 'image' => null],
+            ['name' => $brand, 'productCount' => 0, 'image' => null, 'parentBrand' => null],
             $this->listRow($client, $brand),
             'the list shows image: null after the removal',
         );
@@ -203,7 +203,7 @@ final class AdminBrandImageCrudCycleTest extends WebTestCase
         self::assertSame($attach, $this->imagePath($legacy));
 
         self::assertSame(
-            ['name' => $legacy, 'productCount' => 0, 'image' => $attach],
+            ['name' => $legacy, 'productCount' => 0, 'image' => $attach, 'parentBrand' => null],
             $this->listRow($ownerClient, $legacy),
             'the read side shows the attached image in the admin brand list',
         );
@@ -218,7 +218,7 @@ final class AdminBrandImageCrudCycleTest extends WebTestCase
         self::assertSame(Response::HTTP_OK, $ownerClient->getResponse()->getStatusCode(), 'the owner may remove the image');
         self::assertNull($this->imagePath($legacy));
         self::assertSame(
-            ['name' => $legacy, 'productCount' => 0, 'image' => null],
+            ['name' => $legacy, 'productCount' => 0, 'image' => null, 'parentBrand' => null],
             $this->listRow($ownerClient, $legacy),
             'the list shows image: null after the removal',
         );
@@ -289,7 +289,7 @@ final class AdminBrandImageCrudCycleTest extends WebTestCase
      * The brand's row as the admin list serves it (the response is read off the given
      * client explicitly: the assertResponse* helpers follow the client created last).
      *
-     * @return array{name: string, productCount: int, image: string|null}
+     * @return array{name: string, productCount: int, image: string|null, parentBrand: string|null}
      */
     private function listRow(KernelBrowser $client, string $brand): array
     {
@@ -299,9 +299,9 @@ final class AdminBrandImageCrudCycleTest extends WebTestCase
         $rows = array_column($this->json($client)['items'], null, 'name');
         self::assertArrayHasKey($brand, $rows, 'the brand must appear in the admin brand list');
 
-        /** @var array{name: string, productCount: int, image: string|null} $row */
+        /** @var array{name: string, productCount: int, image: string|null, parentBrand: string|null} $row */
         $row = $rows[$brand];
-        self::assertSame(['name', 'productCount', 'image'], array_keys($row), 'the row shape stays name/productCount/image');
+        self::assertSame(['name', 'productCount', 'image', 'parentBrand'], array_keys($row), 'the row shape stays name/productCount/image/parentBrand');
 
         return $row;
     }

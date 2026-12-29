@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Identity\Infrastructure\Security\CustomerUser;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Uuid;
-use App\Identity\Infrastructure\Security\CustomerUser;
 
 final class PasswordResetTest extends WebTestCase
 {
@@ -35,6 +35,16 @@ final class PasswordResetTest extends WebTestCase
         }
 
         parent::tearDown();
+    }
+
+    private function clientWithFreshLimits(): \Symfony\Bundle\FrameworkBundle\KernelBrowser
+    {
+        $client = static::createClient();
+        /** @var \Symfony\Contracts\Cache\CacheInterface&\Psr\Cache\CacheItemPoolInterface $pool */
+        $pool = static::getContainer()->get('cache.rate_limiter');
+        $pool->clear();
+
+        return $client;
     }
 
     /**
@@ -84,7 +94,7 @@ final class PasswordResetTest extends WebTestCase
 
     public function testForgotPasswordWithExistingEmailCreatesTokenAndStaysNeutral(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);
@@ -113,7 +123,7 @@ final class PasswordResetTest extends WebTestCase
 
     public function testAuthenticatedCustomerCanChangePasswordWithCurrentPassword(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);
@@ -140,7 +150,7 @@ final class PasswordResetTest extends WebTestCase
 
     public function testAuthenticatedCustomerCannotChangePasswordWithWrongCurrentPassword(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);
@@ -161,7 +171,7 @@ final class PasswordResetTest extends WebTestCase
 
     public function testForgotPasswordWithUnknownEmailCreatesNoTokenAndStaysNeutral(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);
@@ -182,7 +192,7 @@ final class PasswordResetTest extends WebTestCase
 
     public function testResetPasswordWithValidTokenUpdatesPasswordAndConsumesToken(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);
@@ -228,7 +238,7 @@ final class PasswordResetTest extends WebTestCase
 
     public function testResetPasswordWithUnknownTokenReturns400(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         $client->jsonRequest('POST', '/api/v1/auth/reset-password', [
             'token' => 'jeton-inconnu-'.Uuid::v4()->toRfc4122(),
@@ -242,7 +252,7 @@ final class PasswordResetTest extends WebTestCase
 
     public function testResetPasswordWithExpiredTokenReturns400AndKeepsPassword(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);
@@ -275,7 +285,7 @@ final class PasswordResetTest extends WebTestCase
 
     public function testResetPasswordWithUsedTokenReturns400(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);

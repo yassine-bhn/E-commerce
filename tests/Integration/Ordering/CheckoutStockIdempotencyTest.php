@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Ordering;
 
 use App\Ordering\Application\Command\PlaceOrder;
+use App\Tests\Builders\Ordering\TrackedStorefrontProductFixture;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -42,8 +43,7 @@ final class CheckoutStockIdempotencyTest extends KernelTestCase
             $connection->executeStatement('DELETE FROM processed_commands WHERE key = :key', ['key' => $this->idempotencyKey]);
         }
         if (null !== $this->slug) {
-            $connection->executeStatement('DELETE FROM inventory_stock WHERE product_slug = :slug', ['slug' => $this->slug]);
-            $connection->executeStatement('DELETE FROM storefront_product_view WHERE slug = :slug', ['slug' => $this->slug]);
+            TrackedStorefrontProductFixture::remove($connection, $this->slug);
         }
         $connection->executeStatement('DELETE FROM customer_profile WHERE id = :id', ['id' => self::CUSTOMER_ID]);
 
@@ -58,27 +58,7 @@ final class CheckoutStockIdempotencyTest extends KernelTestCase
         $connection = $container->get(Connection::class);
 
         $this->slug = 'test-idem-checkout-'.substr(Uuid::v4()->toRfc4122(), 0, 8);
-        $connection->executeStatement(
-            'INSERT INTO storefront_product_view (
-                id, slug, name, brand, ref, category_slug, subcategory, price_minor, old_price_minor, currency,
-                stock, stock_quantity, material, dims, image_path, rating, reviews, is_new, is_best, headrest, description, variants, approval_status, published
-            )
-            SELECT :id, :slug, name, brand, ref, category_slug, subcategory, price_minor, old_price_minor, currency,
-                   stock, 5, material, dims, image_path, rating, reviews, is_new, is_best, headrest, description, variants, approval_status, published
-            FROM storefront_product_view
-            WHERE slug = :source',
-            [
-                'id' => Uuid::v7()->toRfc4122(),
-                'slug' => $this->slug,
-                'source' => 'baignoire-d-code',
-            ],
-        );
-
-        // WP4/R14 — the view is only the cache: the tracked product needs its balance row.
-        $connection->executeStatement(
-            'INSERT INTO inventory_stock (product_slug, on_hand) VALUES (:slug, 5)',
-            ['slug' => $this->slug],
-        );
+        TrackedStorefrontProductFixture::create($connection, $this->slug);
         $connection->insert('customer_profile', [
             'id' => self::CUSTOMER_ID,
             'name' => 'Checkout Idempotency Test',

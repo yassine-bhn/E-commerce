@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Catalog\Infrastructure\Console;
 
 use App\Catalog\Application\Port\CatalogSubmissionCreator;
+use App\Catalog\Application\Port\CatalogSubmissionDeleter;
 use App\Catalog\Application\Port\CatalogSubmissionReviewer;
 use App\Catalog\Domain\Model\CatalogSubmissionKind;
 use App\Catalog\Infrastructure\Search\StorefrontProductSearchIndexer;
@@ -81,6 +82,7 @@ final class ReclassifyProductBrandsCommand extends Command
         private readonly Connection $connection,
         private readonly CatalogSubmissionCreator $submissions,
         private readonly CatalogSubmissionReviewer $reviews,
+        private readonly CatalogSubmissionDeleter $submissionDeletions,
         private readonly StorefrontProductSearchIndexer $indexer,
     ) {
         parent::__construct();
@@ -161,10 +163,7 @@ final class ReclassifyProductBrandsCommand extends Command
             );
             foreach ($orphans as $orphan) {
                 $this->connection->executeStatement('DELETE FROM storefront_brand WHERE name = :name', ['name' => $orphan]);
-                $this->connection->executeStatement(
-                    "DELETE FROM catalog_submission WHERE kind = 'brands' AND slug = :slug",
-                    ['slug' => $orphan],
-                );
+                $this->submissionDeletions->delete(CatalogSubmissionKind::Brand, $orphan);
             }
         });
 

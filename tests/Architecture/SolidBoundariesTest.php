@@ -27,7 +27,11 @@ final class SolidBoundariesTest extends TestCase
 
     private static function tree(): SourceTree
     {
-        return new SourceTree();
+        // The source tree is immutable during a PHPUnit run. Reuse its parsed ASTs across
+        // data providers, including the per-file checks below.
+        static $tree = null;
+
+        return $tree ??= new SourceTree();
     }
 
     private static function isScalarOrArray(string $type): bool
