@@ -118,6 +118,7 @@ final class OptimizeCatalogImagesCommand extends Command
             }
 
             $webp = $this->toWebp($raw, $maxDim, $quality);
+            unset($raw);
             if (null === $webp) {
                 ++$skipped;
                 continue;
@@ -125,12 +126,14 @@ final class OptimizeCatalogImagesCommand extends Command
 
             $newSize = strlen($webp);
             if ($newSize >= $originalSize * (1.0 - self::MIN_SAVINGS_RATIO)) {
+                unset($webp);
                 ++$skipped;
                 continue;
             }
 
             $newPublicPath = preg_replace('/\.(jpe?g|png)$/i', '.webp', $publicPath);
             if (!is_string($newPublicPath) || $newPublicPath === $publicPath) {
+                unset($webp);
                 ++$skipped;
                 continue;
             }
@@ -139,10 +142,12 @@ final class OptimizeCatalogImagesCommand extends Command
 
             if ($apply) {
                 if (false === file_put_contents($newFullPath, $webp)) {
+                    unset($webp);
                     $output->writeln(sprintf('<error>Failed to write %s</error>', $newPublicPath));
                     continue;
                 }
             }
+            unset($webp);
 
             $replacements[$publicPath] = $newPublicPath;
             ++$converted;
@@ -204,7 +209,7 @@ final class OptimizeCatalogImagesCommand extends Command
             }
         }
 
-        foreach ($this->connection->fetchFirstColumn('SELECT DISTINCT additional_images FROM storefront_product_view WHERE additional_images IS NOT NULL') as $json) {
+        foreach ($this->connection->fetchFirstColumn('SELECT additional_images FROM storefront_product_view WHERE additional_images IS NOT NULL') as $json) {
             if (!is_string($json)) {
                 continue;
             }
@@ -373,7 +378,13 @@ final class OptimizeCatalogImagesCommand extends Command
 
     private function toWebp(string $bytes, int $maxDimension, int $quality): ?string
     {
+        $info = @getimagesizefromstring($bytes);
+        if (false === $info || $info[0] <= 0 || $info[1] <= 0 || ($info[0] * $info[1]) > 60_000_000) {
+            return null;
+        }
+
         $source = @imagecreatefromstring($bytes);
+        unset($bytes);
         if (false === $source) {
             return null;
         }
@@ -396,6 +407,7 @@ final class OptimizeCatalogImagesCommand extends Command
                 }
                 imagecopyresampled($resized, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
                 $target = $resized;
+                unset($source);
             }
         } else {
             imagepalettetotruecolor($target);
@@ -403,14 +415,25 @@ final class OptimizeCatalogImagesCommand extends Command
             imagesavealpha($target, true);
         }
 
-        ob_start();
-        $ok = imagewebp($target, null, $quality);
-        $result = ob_get_clean();
+        $tmpFile = tempnam(sys_get_temp_dir(), 'optwebp-');
+        if (false === $tmpFile) {
+            unset($target, $resized);
 
-        if (!$ok || false === $result || '' === $result) {
             return null;
         }
 
-        return $result;
+        try {
+            $ok = @imagewebp($target, $tmpFile, $quality);
+            unset($target, $resized);
+            if (!$ok) {
+                return null;
+            }
+
+            $result = file_get_contents($tmpFile);
+
+            return false === $result || '' === $result ? null : $result;
+        } finally {
+            @unlink($tmpFile);
+        }
     }
 }
