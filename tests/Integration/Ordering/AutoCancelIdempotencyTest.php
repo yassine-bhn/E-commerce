@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Ordering;
 
 use App\Ordering\Application\Command\PlaceOrder;
+use App\Tests\Builders\Ordering\TrackedStorefrontProductFixture;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -38,8 +39,7 @@ final class AutoCancelIdempotencyTest extends KernelTestCase
         }
         foreach ([$this->pendingSlug, $this->paidSlug] as $slug) {
             if (null !== $slug) {
-                $connection->executeStatement('DELETE FROM inventory_stock WHERE product_slug = :slug', ['slug' => $slug]);
-                $connection->executeStatement('DELETE FROM storefront_product_view WHERE slug = :slug', ['slug' => $slug]);
+                TrackedStorefrontProductFixture::remove($connection, $slug);
             }
         }
         $connection->executeStatement('DELETE FROM customer_profile WHERE id = :id', ['id' => self::CUSTOMER_ID]);
@@ -146,27 +146,7 @@ final class AutoCancelIdempotencyTest extends KernelTestCase
     private function insertTrackedProduct(Connection $connection, string $prefix): string
     {
         $slug = $prefix.substr(Uuid::v4()->toRfc4122(), 0, 8);
-        $connection->executeStatement(
-            'INSERT INTO storefront_product_view (
-                id, slug, name, brand, ref, category_slug, subcategory, price_minor, old_price_minor, currency,
-                stock, stock_quantity, material, dims, image_path, rating, reviews, is_new, is_best, headrest, description, variants, approval_status, published
-            )
-            SELECT :id, :slug, name, brand, ref, category_slug, subcategory, price_minor, old_price_minor, currency,
-                   stock, 5, material, dims, image_path, rating, reviews, is_new, is_best, headrest, description, variants, approval_status, published
-            FROM storefront_product_view
-            WHERE slug = :source',
-            [
-                'id' => Uuid::v7()->toRfc4122(),
-                'slug' => $slug,
-                'source' => 'baignoire-d-code',
-            ],
-        );
-
-        // WP4/R14 — the view is only the cache: the tracked product needs its balance row.
-        $connection->executeStatement(
-            'INSERT INTO inventory_stock (product_slug, on_hand) VALUES (:slug, 5)',
-            ['slug' => $slug],
-        );
+        TrackedStorefrontProductFixture::create($connection, $slug);
 
         return $slug;
     }

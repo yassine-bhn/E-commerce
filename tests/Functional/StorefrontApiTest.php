@@ -5,14 +5,42 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Identity\Infrastructure\Security\CustomerUser;
+use App\Tests\Builders\Ordering\TrackedStorefrontProductFixture;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Uid\Uuid;
 
 final class StorefrontApiTest extends WebTestCase
 {
     private const CUSTOMER_ID = '01929312-7000-7000-8000-000000000001';
     private const CUSTOMER_EMAIL = 'm.zidane@example.com';
+
+    private ?string $productSlug = null;
+
+    private function productSlug(): string
+    {
+        if (null === $this->productSlug) {
+            /** @var Connection $connection */
+            $connection = static::getContainer()->get(Connection::class);
+            $this->productSlug = 'storefront-api-'.Uuid::v4()->toRfc4122();
+            TrackedStorefrontProductFixture::create($connection, $this->productSlug);
+        }
+
+        return $this->productSlug;
+    }
+
+    protected function tearDown(): void
+    {
+        if (null !== $this->productSlug) {
+            /** @var Connection $connection */
+            $connection = static::getContainer()->get(Connection::class);
+            TrackedStorefrontProductFixture::remove($connection, $this->productSlug);
+            $this->productSlug = null;
+        }
+
+        parent::tearDown();
+    }
 
     /**
      * The session token is refreshed through CustomerProfileUserProvider on every request, so the
@@ -57,6 +85,7 @@ final class StorefrontApiTest extends WebTestCase
     public function testStorefrontProductsListAndSearch(): void
     {
         $client = static::createClient();
+        $this->productSlug();
         $client->request('GET', '/api/v1/storefront/products');
 
         self::assertResponseIsSuccessful();
@@ -69,7 +98,7 @@ final class StorefrontApiTest extends WebTestCase
         $client->request('GET', '/api/v1/storefront/products/'.$firstSlug);
         self::assertResponseIsSuccessful();
 
-        $client->request('GET', '/api/v1/storefront/products/search?q=baignoire');
+        $client->request('GET', '/api/v1/storefront/products/search?q=Ordering%20fixture');
         self::assertResponseIsSuccessful();
     }
 
@@ -83,7 +112,7 @@ final class StorefrontApiTest extends WebTestCase
             [],
             ['CONTENT_TYPE' => 'application/json'],
             json_encode([
-                'lines' => [['slug' => 'baignoire-d-code', 'qty' => 1]],
+                'lines' => [['slug' => $this->productSlug(), 'qty' => 1]],
                 'deliveryMethod' => 'home',
                 'promoCode' => 'ZIDEN10',
             ], JSON_THROW_ON_ERROR),
@@ -101,12 +130,12 @@ final class StorefrontApiTest extends WebTestCase
     public function testStorefrontReviewsFlow(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/api/v1/storefront/products/baignoire-d-code/reviews');
+        $client->request('GET', '/api/v1/storefront/products/'.$this->productSlug().'/reviews');
         self::assertResponseIsSuccessful();
 
         $client->request(
             'POST',
-            '/api/v1/storefront/products/baignoire-d-code/reviews',
+            '/api/v1/storefront/products/'.$this->productSlug().'/reviews',
             [],
             [],
             ['CONTENT_TYPE' => 'application/json'],
@@ -240,12 +269,12 @@ final class StorefrontApiTest extends WebTestCase
             [],
             ['CONTENT_TYPE' => 'application/json'],
             json_encode([
-                'lines' => [['slug' => 'baignoire-d-code', 'qty' => 1]],
+                'lines' => [['slug' => $this->productSlug(), 'qty' => 1]],
                 'deliveryMethod' => 'home',
                 'paymentMethod' => 'Carte bancaire',
                 'promoCode' => 'ZIDEN10',
                 'confirmedQuote' => [
-                    'lines' => [['slug' => 'baignoire-d-code', 'variant' => null, 'unitPrice' => 680000, 'quantity' => 1]],
+                    'lines' => [['slug' => $this->productSlug(), 'variant' => null, 'unitPrice' => 680000, 'quantity' => 1]],
                     'subtotal' => 680000,
                     'discount' => 68000,
                     'delivery' => 15000,

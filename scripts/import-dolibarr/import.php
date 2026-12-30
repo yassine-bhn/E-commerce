@@ -16,7 +16,6 @@ declare(strict_types=1);
  * price_ht_minor hold the HT amount in millimes, sale_price_ttc_minor
  * the TTC amount (see match.py / README).
  */
-
 $input = $argv[1] ?? getenv('IMPORT_JSON') ?: '/app/scripts/import-dolibarr/out/manifest.json';
 $batchSize = (int) (getenv('IMPORT_BATCH_SIZE') ?: 200);
 $dryRun = (bool) getenv('DRY_RUN');
@@ -160,7 +159,7 @@ foreach ($batches as $bi => $batch) {
                     if ($dryRun) {
                         continue;
                     }
-                    $sql = "UPDATE storefront_product_view SET
+                    $sql = 'UPDATE storefront_product_view SET
                         brand = :brand, supplier_reference = :sr,
                         price_minor = :price, price_ht_minor = :price_ht,
                         sale_price_ttc_minor = :sale_ttc, vat_rate = :vat_rate,
@@ -168,7 +167,7 @@ foreach ($batches as $bi => $batch) {
                         description = :description, image_path = :image,
                         images = :images, additional_images = :additional,
                         material = :material, dims = :dims
-                      WHERE slug = :slug";
+                      WHERE slug = :slug';
                     $st = $pdo->prepare($sql);
                     $st->execute([
                         ':brand' => '' !== trim((string) $ex['brand']) ? $ex['brand'] : $brand,
@@ -278,10 +277,10 @@ foreach ($batches as $bi => $batch) {
         } else {
             $pdo->rollBack();
         }
-        echo 'Batch '.($bi + 1)." done (".count($batch)." rows)\n";
+        echo 'Batch '.($bi + 1).' done ('.count($batch)." rows)\n";
     } catch (Throwable $e) {
         $pdo->rollBack();
-        fwrite(STDERR, "Batch failed: ".$e->getMessage()."\n");
+        fwrite(STDERR, 'Batch failed: '.$e->getMessage()."\n");
         exit(1);
     }
 }

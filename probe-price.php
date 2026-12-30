@@ -29,7 +29,7 @@ $conn->executeStatement(
 
 $q = $quotes->quote([['slug' => $slug, 'quantity' => 2]], null, 'home');
 echo 'current: subtotal=', $q['subtotal']->minorUnits(), ' delivery=', $q['delivery']->minorUnits(),
-    ' total=', $q['total']->minorUnits(), ' count=', $q['itemCount'], PHP_EOL;
+' total=', $q['total']->minorUnits(), ' count=', $q['itemCount'], PHP_EOL;
 echo 'pricedLine: unitPriceMinor=', $q['pricedLines'][0]['unitPriceMinor'], PHP_EOL;
 
 $bus = $c->get('messenger.bus.command');

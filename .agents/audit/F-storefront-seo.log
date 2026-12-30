@@ -1,0 +1,9 @@
+2026-12-29T21:33:13Z PLAN feature scope: read-only public sitemap feed
+2026-12-29T21:33:13Z RED functional endpoint test failed with HTTP 404
+2026-12-29T21:33:13Z GREEN endpoint test passed
+2026-12-29T21:33:13Z REFACTOR shared catalog visibility and read DTO retained
+2026-12-29T21:33:13Z SPEC-TESTS focused tests passed
+2026-12-29T21:33:13Z REVIEW architecture, SOLID, security, performance and test findings reviewed
+2026-12-29T21:33:13Z FIXES crawlable pagination, production origin configuration, visibility guard and sitemap caching addressed
+2026-12-29T21:33:13Z DONE blocked: full backend gates have unrelated failures; see state file
+2026-12-29T21:34:13Z DONE blocked: Infection requires a coverage driver in the app container

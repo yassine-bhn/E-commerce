@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Identity\Infrastructure\Security\CustomerUser;
+use App\Tests\Builders\Ordering\TrackedStorefrontProductFixture;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -13,6 +14,23 @@ use Symfony\Component\Uid\Uuid;
 
 final class AuthenticationTest extends WebTestCase
 {
+    private ?string $quoteCategory = null;
+    private ?string $productSlug = null;
+
+    private function createQuoteCategory(): string
+    {
+        /** @var Connection $connection */
+        $connection = static::getContainer()->get(Connection::class);
+        $this->quoteCategory = 'quote-test-'.Uuid::v4()->toRfc4122();
+        $connection->executeStatement(
+            "INSERT INTO storefront_category (slug, label, subcategories, hidden, quote_eligible, approval_status)
+             VALUES (:slug, 'Quote fixture', '[]', false, true, 'APPROVED')",
+            ['slug' => $this->quoteCategory],
+        );
+
+        return $this->quoteCategory;
+    }
+
     /** @var list<string> */
     private array $createdUserIds = [];
 
@@ -34,7 +52,30 @@ final class AuthenticationTest extends WebTestCase
             $this->createdUserIds = [];
         }
 
+        if (null !== $this->quoteCategory || null !== $this->productSlug) {
+            /** @var Connection $connection */
+            $connection = static::getContainer()->get(Connection::class);
+            if (null !== $this->quoteCategory) {
+                $connection->executeStatement('DELETE FROM storefront_category WHERE slug = :slug', ['slug' => $this->quoteCategory]);
+                $this->quoteCategory = null;
+            }
+            if (null !== $this->productSlug) {
+                TrackedStorefrontProductFixture::remove($connection, $this->productSlug);
+                $this->productSlug = null;
+            }
+        }
+
         parent::tearDown();
+    }
+
+    private function clientWithFreshLimits(): \Symfony\Bundle\FrameworkBundle\KernelBrowser
+    {
+        $client = static::createClient();
+        /** @var \Symfony\Contracts\Cache\CacheInterface&\Psr\Cache\CacheItemPoolInterface $pool */
+        $pool = static::getContainer()->get('cache.rate_limiter');
+        $pool->clear();
+
+        return $client;
     }
 
     private function createCustomerUser(
@@ -65,7 +106,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testLoginWithValidCredentialsReturnsCustomerIdentity(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         $email = 'auth.login.'.Uuid::v4()->toRfc4122().'@example.com';
         $password = 'CorrectHorseBatteryStaple!42';
@@ -87,7 +128,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testLoginWithInvalidCredentialsReturns401(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         $email = 'wrong.pass.'.Uuid::v4()->toRfc4122().'@example.com';
         $this->createCustomerUser('ROLE_USER', 'active', $email, 'RealPassword123!');
@@ -104,7 +145,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testBannedCustomerCannotLogin(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         $email = 'banned.'.Uuid::v4()->toRfc4122().'@example.com';
         $this->createCustomerUser('ROLE_USER', 'banned', $email, 'Secret123!');
@@ -119,7 +160,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testMeEndpointReturnsAuthenticatedProfileOr401(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         // 1. Unauthenticated request
         $client->request('GET', '/api/v1/auth/me');
@@ -141,7 +182,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testLogoutEndpointClearsSession(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $user = $this->createCustomerUser('ROLE_USER', 'active');
         $client->loginUser($user);
 
@@ -154,7 +195,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testAdminRouteDeniesUnauthenticatedGuestEvenWithAdminHeader(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         // 1. Without header
         $client->jsonRequest('POST', '/api/v1/admin/orders/proxy', [
@@ -188,7 +229,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testAdminRouteDeniesStandardRoleUser(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $user = $this->createCustomerUser('ROLE_USER', 'active');
         $client->loginUser($user);
 
@@ -207,19 +248,22 @@ final class AuthenticationTest extends WebTestCase
 
     public function testAdminRouteAllowsRoleAdminAndResolvesActor(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $admin = $this->createCustomerUser('ROLE_ADMIN', 'active');
         $client->loginUser($admin);
 
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);
 
+        $this->productSlug = 'auth-test-'.Uuid::v4()->toRfc4122();
+        TrackedStorefrontProductFixture::create($connection, $this->productSlug);
+
         $client->jsonRequest('POST', '/api/v1/admin/orders/proxy', [
             'orderSource' => 'WHATSAPP',
             'customerName' => 'Proxy Client',
             'customerPhone' => '+21699887766',
             'shippingAddress' => 'Sousse',
-            'lines' => [['slug' => 'baignoire-d-code', 'qty' => 1]],
+            'lines' => [['slug' => $this->productSlug, 'qty' => 1]],
         ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -234,7 +278,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testSuperAdminOnlyRouteDeniesStandardAdmin(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $admin = $this->createCustomerUser('ROLE_ADMIN', 'active');
         $client->loginUser($admin);
 
@@ -249,7 +293,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testSuperAdminCanDeleteCustomerAndRecordsAudit(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $superAdmin = $this->createCustomerUser('ROLE_SUPER_ADMIN', 'active');
         $client->loginUser($superAdmin);
 
@@ -276,7 +320,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testLastSuperAdminCannotBeRemoved(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);
@@ -295,7 +339,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testAdminCannotBanAdminOrSuperAdmin(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $admin = $this->createCustomerUser('ROLE_ADMIN', 'active');
         $client->loginUser($admin);
 
@@ -312,7 +356,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testAdminCanBanStandardUserAndRecordsAudit(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $admin = $this->createCustomerUser('ROLE_ADMIN', 'active');
         $client->loginUser($admin);
 
@@ -344,7 +388,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testCustomerEndpointsRequireRoleUserAndIgnoreManualHeaders(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $fakeCustomerId = Uuid::v4()->toRfc4122();
 
         // 1. Guest calling profile without auth gets 401 even if sending X-Customer-Id
@@ -380,7 +424,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testGuestQuoteRequestAllowedAndAnonymous(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         /** @var Connection $connection */
         $connection = static::getContainer()->get(Connection::class);
@@ -391,7 +435,7 @@ final class AuthenticationTest extends WebTestCase
             'full_name' => 'Visiteur Anonyme',
             'email' => $email,
             'phone' => '+21699000111',
-            'category' => 'chauffage',
+            'category' => $this->createQuoteCategory(),
             'subcategories' => ['Chauffage central'],
             'message' => 'Demande de devis pour rénovation chaudière sans compte.',
         ]);
@@ -410,7 +454,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testAuthenticatedQuoteRequestLinksToAccount(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
         $user = $this->createCustomerUser('ROLE_USER', 'active');
         $client->loginUser($user);
 
@@ -423,7 +467,7 @@ final class AuthenticationTest extends WebTestCase
             'full_name' => 'Client Authentifié',
             'email' => $email,
             'phone' => '+21699000222',
-            'category' => 'chauffage',
+            'category' => $this->createQuoteCategory(),
             'subcategories' => ['Chauffage central'],
             'message' => 'Demande de devis liée à mon compte client.',
         ]);
@@ -442,7 +486,7 @@ final class AuthenticationTest extends WebTestCase
 
     public function testGuestCannotListCustomerQuoteRequests(): void
     {
-        $client = static::createClient();
+        $client = $this->clientWithFreshLimits();
 
         // Guest attempting to list quotes gets 401
         $client->request('GET', '/api/v1/storefront/quote-requests');
