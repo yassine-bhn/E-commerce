@@ -19,9 +19,9 @@ final class PriceCalculator
         }
 
         $vatHundredths = self::parseVatRate($vatRate);
-        $ttc = $priceHtMinor + intdiv($priceHtMinor * $vatHundredths + 5000, 10000);
 
-        return $ttc > 0 ? $ttc : 0;
+        // Both the price and the parsed rate are non-negative here.
+        return $priceHtMinor + intdiv($priceHtMinor * $vatHundredths + 5000, 10000);
     }
 
     /**
@@ -54,17 +54,21 @@ final class PriceCalculator
         }
 
         $normalized = str_replace(',', '.', trim($vatRate));
-        $value = (float) $normalized;
-
-        if ($value < 0) {
-            $value = 0;
-        }
-        if ($value > 100) {
-            $value = 100;
+        if (1 !== preg_match('/^\+?(\d*)(?:\.(\d*))?\z/', $normalized, $parts)) {
+            return 0;
         }
 
-        $hundredths = (int) round($value * 100);
+        $whole = ltrim($parts[1], '0');
+        if (strlen($whole) >= 3) {
+            return 10000;
+        }
 
-        return $hundredths < 0 ? 0 : $hundredths;
+        $fraction = $parts[2] ?? '';
+        $hundredths = (int) str_pad(substr($fraction, 0, 2), 2, '0');
+        if (isset($fraction[2]) && $fraction[2] >= '5') {
+            ++$hundredths;
+        }
+
+        return (int) $whole * 100 + $hundredths;
     }
 }

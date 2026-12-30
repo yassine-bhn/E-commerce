@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Contract\Storefront;
 
 use App\Identity\Infrastructure\Security\CustomerUser;
+use App\Tests\Builders\Ordering\TrackedStorefrontProductFixture;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -19,7 +20,7 @@ use Symfony\Component\Uid\Uuid;
  */
 final class HttpApiContractTest extends WebTestCase
 {
-    private const PRODUCT_SLUG = 'baignoire-d-code';
+    private ?string $productSlug = null;
     private const PASSWORD = 'Contract!234';
 
     /** @var list<string> */
@@ -31,9 +32,25 @@ final class HttpApiContractTest extends WebTestCase
     /** @var list<string> */
     private array $createdIdempotencyKeys = [];
 
+    private function productSlug(): string
+    {
+        if (null === $this->productSlug) {
+            /** @var Connection $connection */
+            $connection = static::getContainer()->get(Connection::class);
+            $this->productSlug = 'http-contract-'.Uuid::v4()->toRfc4122();
+            TrackedStorefrontProductFixture::create($connection, $this->productSlug);
+            $connection->executeStatement(
+                'UPDATE storefront_product_view SET variants = :variants WHERE slug = :slug',
+                ['variants' => json_encode([['label' => 'Standard', 'price' => 680000]], JSON_THROW_ON_ERROR), 'slug' => $this->productSlug],
+            );
+        }
+
+        return $this->productSlug;
+    }
+
     protected function tearDown(): void
     {
-        if ([] === $this->createdUserIds && [] === $this->createdOrderIds && [] === $this->createdIdempotencyKeys) {
+        if (null === $this->productSlug && [] === $this->createdUserIds && [] === $this->createdOrderIds && [] === $this->createdIdempotencyKeys) {
             parent::tearDown();
 
             return;
@@ -92,6 +109,11 @@ final class HttpApiContractTest extends WebTestCase
                 ['ids' => $this->createdUserIds],
                 ['ids' => ArrayParameterType::STRING],
             );
+        }
+
+        if (null !== $this->productSlug) {
+            TrackedStorefrontProductFixture::remove($connection, $this->productSlug);
+            $this->productSlug = null;
         }
 
         $this->createdUserIds = [];
@@ -162,7 +184,7 @@ final class HttpApiContractTest extends WebTestCase
         $client->loginUser($this->createCustomer());
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/items', [
-            'slug' => self::PRODUCT_SLUG,
+            'slug' => $this->productSlug(),
             'quantity' => 2,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -190,7 +212,7 @@ final class HttpApiContractTest extends WebTestCase
         $client->loginUser($this->createCustomer());
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/items', [
-            'slug' => self::PRODUCT_SLUG,
+            'slug' => $this->productSlug(),
             'quantity' => 2,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -217,7 +239,7 @@ final class HttpApiContractTest extends WebTestCase
         $client->loginUser($this->createCustomer());
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/items', [
-            'slug' => self::PRODUCT_SLUG,
+            'slug' => $this->productSlug(),
             'quantity' => 2,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -249,7 +271,7 @@ final class HttpApiContractTest extends WebTestCase
         $client->loginUser($this->createCustomer());
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/items', [
-            'slug' => self::PRODUCT_SLUG,
+            'slug' => $this->productSlug(),
             'quantity' => 2,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -274,7 +296,7 @@ final class HttpApiContractTest extends WebTestCase
         $client->loginUser($this->createCustomer());
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/items', [
-            'slug' => self::PRODUCT_SLUG,
+            'slug' => $this->productSlug(),
             'quantity' => 1,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -296,7 +318,7 @@ final class HttpApiContractTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/api/v1/storefront/products');
+        $client->request('GET', '/api/v1/storefront/products?category=category-'.$this->productSlug());
         self::assertResponseIsSuccessful();
 
         $data = $this->decode($client);
@@ -323,7 +345,7 @@ final class HttpApiContractTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/api/v1/storefront/products/'.self::PRODUCT_SLUG);
+        $client->request('GET', '/api/v1/storefront/products/'.$this->productSlug());
         self::assertResponseIsSuccessful();
 
         $product = $this->decode($client);
@@ -346,7 +368,7 @@ final class HttpApiContractTest extends WebTestCase
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/quote', [
             'lines' => [
-                ['slug' => self::PRODUCT_SLUG, 'quantity' => 1],
+                ['slug' => $this->productSlug(), 'quantity' => 1],
             ],
             'deliveryMethod' => 'home',
             'promoCode' => 'ZIDEN10',
@@ -570,6 +592,7 @@ final class HttpApiContractTest extends WebTestCase
             'sub' => 'string',
             'price' => 'int',
             'oldPrice' => '?int',
+            'priceOnRequest' => 'bool',
             'currency' => 'string',
             'variants' => 'array',
             'headrest' => 'bool',
@@ -651,12 +674,12 @@ final class HttpApiContractTest extends WebTestCase
     private function orderPayload(): array
     {
         return [
-            'lines' => [['slug' => self::PRODUCT_SLUG, 'qty' => 1]],
+            'lines' => [['slug' => $this->productSlug(), 'qty' => 1]],
             'deliveryMethod' => 'home',
             'paymentMethod' => 'Carte bancaire',
             'promoCode' => 'ZIDEN10',
             'confirmedQuote' => [
-                'lines' => [['slug' => self::PRODUCT_SLUG, 'variant' => null, 'unitPrice' => 680000, 'quantity' => 1]],
+                'lines' => [['slug' => $this->productSlug(), 'variant' => null, 'unitPrice' => 680000, 'quantity' => 1]],
                 'subtotal' => 680000,
                 'discount' => 68000,
                 'delivery' => 15000,

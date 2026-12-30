@@ -111,13 +111,13 @@
         }
     },
     "require-dev": {
+        "deptrac/deptrac": "^4.7.3",
         "friendsofphp/php-cs-fixer": "^3.95.29",
         "infection/infection": "^0.35",
         "phpstan/phpstan": "^2.3.1",
         "phpstan/phpstan-strict-rules": "^2.1",
         "phpstan/phpstan-symfony": "^2.1",
         "phpunit/phpunit": "^13.4",
-        "qossmic/deptrac-shim": "^1.0.2",
         "symfony/browser-kit": "8.1.*",
         "symfony/css-selector": "8.1.*",
         "symfony/debug-bundle": "8.1.*",

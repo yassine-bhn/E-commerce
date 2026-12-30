@@ -39,8 +39,15 @@ final class CatalogStoreAdaptersTest extends KernelTestCase
     /** @var list<string> */
     private array $createdProductSlugs = [];
 
+    private bool $createdBannerRows = false;
+
     protected function tearDown(): void
     {
+        if ($this->createdBannerRows) {
+            $this->cleanBannerRows();
+            $this->createdBannerRows = false;
+        }
+
         $connection = self::connection();
 
         if ([] !== $this->createdProductSlugs) {
@@ -230,6 +237,7 @@ final class CatalogStoreAdaptersTest extends KernelTestCase
         $store = static::getContainer()->get(BannerImageStore::class);
         self::assertInstanceOf(DbalBannerStore::class, $store);
 
+        $this->createdBannerRows = true;
         $this->cleanBannerRows();
 
         $store->replace(BannerSet::fromPaths(['/uploads/banner/a.jpg', '/uploads/banner/b.jpg']));

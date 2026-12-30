@@ -82,12 +82,12 @@ final class AdminBrandImageListTest extends WebTestCase
         );
         $rows = array_column($page['items'], null, 'name');
         self::assertSame(
-            ['name' => $imaged, 'productCount' => 1, 'image' => $image],
+            ['name' => $imaged, 'productCount' => 1, 'image' => $image, 'parentBrand' => null],
             $rows[$imaged],
             'the stored path is returned as the brand image',
         );
         self::assertSame(
-            ['name' => $bare, 'productCount' => 0, 'image' => null],
+            ['name' => $bare, 'productCount' => 0, 'image' => null, 'parentBrand' => null],
             $rows[$bare],
             'a brand without an image reads back as image: null',
         );

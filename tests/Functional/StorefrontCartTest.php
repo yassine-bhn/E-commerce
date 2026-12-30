@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Identity\Infrastructure\Security\CustomerUser;
+use App\Tests\Builders\Ordering\TrackedStorefrontProductFixture;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -14,10 +15,22 @@ use Symfony\Component\Uid\Uuid;
 
 final class StorefrontCartTest extends WebTestCase
 {
-    private const PRODUCT_SLUG = 'baignoire-d-code';
+    private ?string $productSlug = null;
 
     /** @var list<string> */
     private array $createdUserIds = [];
+
+    private function productSlug(): string
+    {
+        if (null === $this->productSlug) {
+            /** @var Connection $connection */
+            $connection = static::getContainer()->get(Connection::class);
+            $this->productSlug = 'storefront-test-'.Uuid::v4()->toRfc4122();
+            TrackedStorefrontProductFixture::create($connection, $this->productSlug);
+        }
+
+        return $this->productSlug;
+    }
 
     protected function tearDown(): void
     {
@@ -40,6 +53,13 @@ final class StorefrontCartTest extends WebTestCase
                 ['ids' => ArrayParameterType::STRING],
             );
             $this->createdUserIds = [];
+        }
+
+        if (null !== $this->productSlug) {
+            /** @var Connection $connection */
+            $connection = static::getContainer()->get(Connection::class);
+            TrackedStorefrontProductFixture::remove($connection, $this->productSlug);
+            $this->productSlug = null;
         }
 
         parent::tearDown();
@@ -99,7 +119,7 @@ final class StorefrontCartTest extends WebTestCase
         $client->loginUser($this->createCustomer());
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/items', [
-            'slug' => self::PRODUCT_SLUG,
+            'slug' => $this->productSlug(),
             'quantity' => 2,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -111,7 +131,7 @@ final class StorefrontCartTest extends WebTestCase
 
         self::assertSame(2, $cart['itemCount']);
         self::assertCount(1, $cart['items']);
-        self::assertSame(self::PRODUCT_SLUG, $cart['items'][0]['slug']);
+        self::assertSame($this->productSlug(), $cart['items'][0]['slug']);
     }
 
     public function testUpdateItemQuantity(): void
@@ -120,7 +140,7 @@ final class StorefrontCartTest extends WebTestCase
         $client->loginUser($this->createCustomer());
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/items', [
-            'slug' => self::PRODUCT_SLUG,
+            'slug' => $this->productSlug(),
             'quantity' => 2,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -149,7 +169,7 @@ final class StorefrontCartTest extends WebTestCase
         $client->loginUser($this->createCustomer());
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/items', [
-            'slug' => self::PRODUCT_SLUG,
+            'slug' => $this->productSlug(),
             'quantity' => 2,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -171,7 +191,7 @@ final class StorefrontCartTest extends WebTestCase
         self::assertSame([], $cart['items']);
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/items', [
-            'slug' => self::PRODUCT_SLUG,
+            'slug' => $this->productSlug(),
             'quantity' => 1,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -219,7 +239,7 @@ final class StorefrontCartTest extends WebTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/items', [
-            'slug' => self::PRODUCT_SLUG,
+            'slug' => $this->productSlug(),
             'quantity' => 1,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
@@ -234,7 +254,7 @@ final class StorefrontCartTest extends WebTestCase
 
         $client->jsonRequest('POST', '/api/v1/storefront/cart/quote', [
             'lines' => [
-                ['slug' => self::PRODUCT_SLUG, 'quantity' => 1],
+                ['slug' => $this->productSlug(), 'quantity' => 1],
             ],
         ]);
 

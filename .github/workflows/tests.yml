@@ -50,6 +50,8 @@ jobs:
           docker compose exec -T app php bin/console doctrine:migrations:migrate -n --allow-no-migration
           docker compose exec -T app php bin/console doctrine:database:create --if-not-exists --env=test
           docker compose exec -T app php bin/console doctrine:migrations:migrate -n --allow-no-migration --env=test
+          docker compose exec -T app php bin/console app:catalog:backfill-approval --apply
+          docker compose exec -T app php bin/console app:catalog:backfill-approval --apply --env=test
 
       # One script instead of six steps: it records each suite's exit code and
       # keeps going, so the report below always covers all six suites.

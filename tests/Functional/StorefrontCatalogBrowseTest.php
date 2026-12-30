@@ -6,10 +6,12 @@ namespace App\Tests\Functional;
 
 use App\Catalog\Infrastructure\ReadModel\CatalogVisibility;
 use App\Catalog\Infrastructure\Search\StorefrontProductSearchIndexer;
+use App\Tests\Builders\Ordering\TrackedStorefrontProductFixture;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * R4/R5 — `GET /api/v1/storefront/products` and `/search` answer the documented
@@ -23,12 +25,29 @@ final class StorefrontCatalogBrowseTest extends WebTestCase
     private const FACET_KEYS = ['brand', 'category_slug', 'subcategory', 'stock', 'material'];
 
     private KernelBrowser $client;
+    /** @var list<string> */
+    private array $productSlugs = [];
+    private string $category;
 
     protected function setUp(): void
     {
         $this->client = static::createClient();
 
         $container = static::getContainer();
+        /** @var Connection $connection */
+        $connection = $container->get(Connection::class);
+        $prefix = 'browse-'.Uuid::v4()->toRfc4122();
+        for ($i = 0; $i < 11; ++$i) {
+            $slug = $prefix.'-'.$i;
+            TrackedStorefrontProductFixture::create($connection, $slug);
+            $this->productSlugs[] = $slug;
+            $this->category ??= 'category-'.$slug;
+            $connection->executeStatement(
+                'UPDATE storefront_product_view SET category_slug = :category, name = :name WHERE slug = :slug',
+                ['category' => $this->category, 'name' => 'Baignoire fixture '.$i, 'slug' => $slug],
+            );
+        }
+
         $indexer = $container->get(StorefrontProductSearchIndexer::class);
         if (!$indexer instanceof StorefrontProductSearchIndexer) {
             self::fail('The storefront indexer service is not available.');
@@ -39,6 +58,20 @@ final class StorefrontCatalogBrowseTest extends WebTestCase
         } catch (\Throwable $exception) {
             self::markTestSkipped('Meilisearch is not reachable: '.$exception->getMessage());
         }
+    }
+
+    protected function tearDown(): void
+    {
+        if ([] !== $this->productSlugs) {
+            /** @var Connection $connection */
+            $connection = static::getContainer()->get(Connection::class);
+            foreach ($this->productSlugs as $slug) {
+                TrackedStorefrontProductFixture::remove($connection, $slug);
+            }
+            $this->productSlugs = [];
+        }
+
+        parent::tearDown();
     }
 
     public function testTheFirstPageCarriesTheOffsetEnvelopeAndFacets(): void
@@ -63,9 +96,9 @@ final class StorefrontCatalogBrowseTest extends WebTestCase
         // catalog, whatever its size, and the envelope must be derived from that number.
         $total = self::storefrontProductTotal();
         self::assertSame($total, $data['meta']['total'], 'meta.total counts every visible product');
-        self::assertSame((int) ceil($total / 24), $data['meta']['totalPages']);
-        self::assertSame($total > 24, $data['meta']['hasMore']);
-        self::assertCount(min(24, $total), $data['items']);
+        self::assertSame((int) ceil($total / 25), $data['meta']['totalPages']);
+        self::assertSame($total > 25, $data['meta']['hasMore']);
+        self::assertCount(min(25, $total), $data['items']);
 
         /** @var array<string, mixed> $facets */
         $facets = $data['facets'];
@@ -116,29 +149,29 @@ final class StorefrontCatalogBrowseTest extends WebTestCase
     {
         $client = $this->client;
 
-        $client->request('GET', '/api/v1/storefront/products?category=sanitaires');
+        $client->request('GET', '/api/v1/storefront/products?category='.$this->category);
         self::assertResponseIsSuccessful();
         $filtered = $this->json($client);
 
         self::assertGreaterThan(0, $filtered['meta']['total']);
         foreach ($filtered['items'] as $item) {
-            self::assertSame('sanitaires', $item['category']);
+            self::assertSame($this->category, $item['category']);
         }
 
         self::assertSame(
             $filtered['meta']['total'],
-            $filtered['facets']['category_slug']['sanitaires'] ?? null,
+            $filtered['facets']['category_slug'][$this->category] ?? null,
             'the facet count is computed over the whole filtered set, not the returned page',
         );
 
-        $client->request('GET', '/api/v1/storefront/products?category=sanitaires&brand=Duravit');
+        $client->request('GET', '/api/v1/storefront/products?category='.$this->category.'&brand=Fixture');
         self::assertResponseIsSuccessful();
         $combined = $this->json($client);
 
         self::assertGreaterThan(0, $combined['meta']['total']);
         foreach ($combined['items'] as $item) {
-            self::assertSame('sanitaires', $item['category']);
-            self::assertSame('Duravit', $item['brand']);
+            self::assertSame($this->category, $item['category']);
+            self::assertSame('Fixture', $item['brand']);
         }
         self::assertLessThanOrEqual($filtered['meta']['total'], $combined['meta']['total']);
     }
