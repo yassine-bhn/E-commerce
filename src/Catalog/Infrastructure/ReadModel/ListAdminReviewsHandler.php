@@ -63,10 +63,14 @@ final class ListAdminReviewsHandler
         $rows = $this->connection->fetchAllAssociative(
             'SELECT r.id, r.product_slug,
                     COALESCE(NULLIF(btrim(p.name), \'\'), r.product_slug) AS product_name,
+                    p.category_slug,
+                    COALESCE(NULLIF(btrim(c.label), \'\'), p.category_slug) AS category_label,
+                    p.subcategory, p.image_path, p.additional_images,
                     r.author_name, (r.author_user_id IS NOT NULL) AS is_account,
                     r.rating, r.comment, r.created_at, r.status, r.reviewed_by, r.reviewed_at
              FROM storefront_product_review r
              LEFT JOIN storefront_product_view p ON p.slug = r.product_slug
+             LEFT JOIN storefront_category c ON c.slug = p.category_slug
              WHERE '.implode(' AND ', $conditions).'
              ORDER BY r.created_at DESC, r.id DESC
              LIMIT '.($limit + 1),
@@ -89,6 +93,10 @@ final class ListAdminReviewsHandler
                 'id' => (string) $row['id'],
                 'productSlug' => (string) $row['product_slug'],
                 'productName' => (string) $row['product_name'],
+                'productCategory' => self::optionalText($row['category_label'] ?? null),
+                'productCategorySlug' => self::optionalText($row['category_slug'] ?? null),
+                'productSubcategory' => self::optionalText($row['subcategory'] ?? null),
+                'productImages' => self::productImages($row['image_path'] ?? null, $row['additional_images'] ?? null),
                 'author' => (string) $row['author_name'],
                 'authorType' => (bool) $row['is_account'] ? 'account' : 'guest',
                 'rating' => (int) $row['rating'],
@@ -102,5 +110,35 @@ final class ListAdminReviewsHandler
             $hasMore,
             $nextCursor,
         );
+    }
+
+    private static function optionalText(mixed $value): ?string
+    {
+        return is_string($value) && '' !== trim($value) ? $value : null;
+    }
+
+    /** @return list<string> */
+    private static function productImages(mixed $primary, mixed $additional): array
+    {
+        $images = [];
+        $primary = self::optionalText($primary);
+        if (null !== $primary) {
+            $images[] = $primary;
+        }
+
+        if (is_string($additional) && '' !== $additional) {
+            $decoded = json_decode($additional, true);
+            $additional = is_array($decoded) ? $decoded : [];
+        }
+        if (is_array($additional)) {
+            foreach ($additional as $image) {
+                $image = self::optionalText($image);
+                if (null !== $image && !in_array($image, $images, true)) {
+                    $images[] = $image;
+                }
+            }
+        }
+
+        return $images;
     }
 }

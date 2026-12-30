@@ -317,6 +317,12 @@ final class AdminReviewModerationTest extends WebTestCase
         self::assertCount(1, $first['items']);
         self::assertSame($pendingTwo, $first['items'][0]['id']);
         self::assertSame($this->productSlug, $first['items'][0]['productSlug']);
+        self::assertSame($this->categorySlug, $first['items'][0]['productCategorySlug']);
+        self::assertSame('Sanitaires', $first['items'][0]['productSubcategory']);
+        self::assertSame(
+            ['/uploads/products/review.jpg', '/uploads/products/review-2.jpg'],
+            $first['items'][0]['productImages'],
+        );
         self::assertSame('Deux', $first['items'][0]['author']);
         self::assertSame('guest', $first['items'][0]['authorType']);
         self::assertSame(4, $first['items'][0]['rating']);
@@ -410,6 +416,7 @@ final class AdminReviewModerationTest extends WebTestCase
             'material' => 'Acier',
             'dims' => '10 x 20 cm',
             'image_path' => '/uploads/products/review.jpg',
+            'additional_images' => json_encode(['/uploads/products/review-2.jpg'], JSON_THROW_ON_ERROR),
             'rating' => 0.0,
             'reviews' => 0,
             'is_new' => false,
