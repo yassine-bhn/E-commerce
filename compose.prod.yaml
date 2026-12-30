@@ -133,6 +133,7 @@ services:
       EDGE_EMAIL: ${EDGE_EMAIL:?set EDGE_EMAIL in .env.prod}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - uploads:/srv/uploads:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

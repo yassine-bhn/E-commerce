@@ -7,8 +7,26 @@
 	}
 }
 
+(uploads_static) {
+	@uploads_immutable {
+		path /uploads/products/* /uploads/banner/* /uploads/brands/* /uploads/categories/*
+	}
+	header @uploads_immutable Cache-Control "public, max-age=31536000, immutable"
+
+	@uploads_catalogue {
+		path /uploads/catalogue/*
+	}
+	header @uploads_catalogue Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+
+	handle_path /uploads/* {
+		root * /srv/uploads
+		file_server
+	}
+}
+
 {$APP_DOMAIN} {
 	encode zstd gzip
+	import uploads_static
 	reverse_proxy app:8080 {
 		# Caddy sets X-Forwarded-For/-Proto/-Host; the backend trusts these ranges (TRUSTED_PROXIES).
 		header_up X-Forwarded-Host {host}
@@ -17,5 +35,6 @@
 
 {$STOREFRONT_DOMAIN} {
 	encode zstd gzip
+	import uploads_static
 	reverse_proxy storefront:3000
 }
