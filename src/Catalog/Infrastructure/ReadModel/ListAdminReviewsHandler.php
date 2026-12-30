@@ -101,10 +101,10 @@ final class ListAdminReviewsHandler
                 'authorType' => (bool) $row['is_account'] ? 'account' : 'guest',
                 'rating' => (int) $row['rating'],
                 'comment' => (string) $row['comment'],
-                'date' => substr((string) $row['created_at'], 0, 10),
+                'date' => self::moment((string) $row['created_at']),
                 'status' => (string) $row['status'],
                 'reviewedBy' => null === $row['reviewed_by'] ? null : (string) $row['reviewed_by'],
-                'reviewedAt' => null === $row['reviewed_at'] ? null : (string) $row['reviewed_at'],
+                'reviewedAt' => null === $row['reviewed_at'] ? null : self::moment((string) $row['reviewed_at']),
             ], $rows),
             $limit,
             $hasMore,
@@ -115,6 +115,15 @@ final class ListAdminReviewsHandler
     private static function optionalText(mixed $value): ?string
     {
         return is_string($value) && '' !== trim($value) ? $value : null;
+    }
+
+    private static function moment(string $value): string
+    {
+        try {
+            return (new \DateTimeImmutable($value))->format(\DATE_ATOM);
+        } catch (\Exception) {
+            return $value;
+        }
     }
 
     /** @return list<string> */

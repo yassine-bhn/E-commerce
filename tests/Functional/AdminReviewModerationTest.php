@@ -327,6 +327,10 @@ final class AdminReviewModerationTest extends WebTestCase
         self::assertSame('guest', $first['items'][0]['authorType']);
         self::assertSame(4, $first['items'][0]['rating']);
         self::assertSame('pending', $first['items'][0]['status']);
+        self::assertMatchesRegularExpression(
+            '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/',
+            $first['items'][0]['date'],
+        );
         self::assertTrue($first['meta']['hasMore']);
         self::assertIsString($first['meta']['nextCursor']);
 
