@@ -51,9 +51,15 @@ final class StorefrontProductRepository implements ProductExistencePort
         if (StorefrontProductSearchQuery::indexable($filters)) {
             $indexed = $this->viaIndex($filters, $page);
 
-            // A query-less browse must never come back empty from a cold/partial index.
-            if (null !== $indexed && ($indexed->page->total > 0 || null !== $filters->q)) {
-                return $indexed;
+            if (null !== $indexed) {
+                $result = $indexed->page;
+                $expected = min($result->size, max(0, $result->total - $page->effectiveOffset()));
+
+                // Stale index hits can be removed by the public visibility check in bySlugs().
+                // Serve the SQL page when the index cannot supply the advertised results.
+                if (($result->total > 0 || null !== $filters->q) && count($result->items) === $expected) {
+                    return $indexed;
+                }
             }
         }
 

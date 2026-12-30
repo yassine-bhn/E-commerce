@@ -202,6 +202,23 @@ final class StorefrontProductSqlFallbackTest extends KernelTestCase
         self::assertSame(['Alpha Chauffe-eau', 'Beta Mitigeur', 'Gamma Lavabo'], $this->names($page));
     }
 
+    public function testBrowseFallsBackWhenIndexHitsAreNoLongerPublic(): void
+    {
+        $repository = new StorefrontProductRepository(
+            self::connection(),
+            new Client('http://meilisearch:7700', null, new StaleStorefrontIndexHttpClient()),
+        );
+
+        $page = $repository->browse(
+            new StorefrontProductFilters(categorySlug: self::CATEGORY),
+            new PageRequest(1, 24),
+        );
+
+        self::assertSame(3, $page->page->total);
+        self::assertSame(['Alpha Chauffe-eau', 'Beta Mitigeur', 'Gamma Lavabo'], $this->names($page));
+        self::assertNull($page->facets);
+    }
+
     public function testASearchWithZeroIndexHitsStaysEmptyInsteadOfFallingBack(): void
     {
         $page = $this->zeroHitRepository()->search(
@@ -313,6 +330,22 @@ final class ZeroHitStorefrontIndexHttpClient implements ClientInterface
             'limit' => 24,
             'offset' => 0,
             'estimatedTotalHits' => 0,
+        ], JSON_THROW_ON_ERROR));
+    }
+}
+
+/** Simulates an index that still contains a product removed from the public read model. */
+final class StaleStorefrontIndexHttpClient implements ClientInterface
+{
+    public function sendRequest(RequestInterface $request): ResponseInterface
+    {
+        return new Response(200, ['Content-Type' => 'application/json'], json_encode([
+            'hits' => [['slug' => 'no-longer-public']],
+            'query' => '',
+            'processingTimeMs' => 0,
+            'limit' => 24,
+            'offset' => 0,
+            'estimatedTotalHits' => 1,
         ], JSON_THROW_ON_ERROR));
     }
 }

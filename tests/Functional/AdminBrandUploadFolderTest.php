@@ -122,4 +122,18 @@ final class AdminBrandUploadFolderTest extends WebTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame('Only JPEG, PNG and WebP images are accepted.', (string) $this->json($client)['error']);
     }
+
+    public function testImageUrlImportRejectsLoopbackAddresses(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser('ROLE_SUPER_ADMIN'));
+
+        $client->jsonRequest('POST', '/api/v1/admin/catalog/uploads/from-url', [
+            'url' => 'http://127.0.0.1/image.png',
+            'folder' => 'brands',
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('This image URL host is not allowed.', $this->json($client)['error'] ?? null);
+    }
 }
