@@ -146,6 +146,12 @@ services:
     App\Catalog\Application\Port\ProductReviewStore:
         alias: App\Catalog\Infrastructure\Persistence\DbalAdminProductStore
 
+    App\Catalog\Application\Port\ProductReviewModerator:
+        alias: App\Catalog\Infrastructure\Persistence\DbalProductReviewModerator
+
+    App\Catalog\Application\Port\ReviewAuthorDirectory:
+        alias: App\Catalog\Infrastructure\Persistence\DbalReviewAuthorDirectory
+
     App\Catalog\Application\Port\ProductDeletionReader:
         alias: App\Catalog\Infrastructure\Persistence\DbalAdminProductStore
 

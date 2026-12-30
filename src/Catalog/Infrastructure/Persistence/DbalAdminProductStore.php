@@ -17,6 +17,7 @@ use App\Catalog\Application\Service\SubcategoryTree;
 use App\Catalog\Domain\Model\CatalogSubmissionKind;
 use App\Catalog\Domain\Model\InvalidProductTaxonomyException;
 use App\Catalog\Domain\Model\ProductAlreadyExistsException;
+use App\Catalog\Domain\Model\ReviewStatus;
 use App\Shared\Application\Port\InventoryStockPort;
 use App\Shared\Domain\Storefront\ProductNotFoundException;
 use Doctrine\DBAL\Connection;
@@ -231,17 +232,19 @@ final class DbalAdminProductStore implements ProductPublicationStore, ProductRev
         );
     }
 
-    public function store(string $id, string $slug, string $authorName, int $rating, string $comment): void
+    public function store(string $id, string $slug, string $authorName, int $rating, string $comment, ?string $authorUserId = null): void
     {
         $this->connection->executeStatement(
-            'INSERT INTO storefront_product_review (id, product_slug, author_name, rating, comment)
-             VALUES (:id, :slug, :author, :rating, :comment)',
+            'INSERT INTO storefront_product_review (id, product_slug, author_name, rating, comment, status, author_user_id)
+             VALUES (:id, :slug, :author, :rating, :comment, :status, :author_user_id)',
             [
                 'id' => $id,
                 'slug' => $slug,
                 'author' => $authorName,
                 'rating' => max(1, min(5, $rating)),
                 'comment' => $comment,
+                'status' => ReviewStatus::PENDING,
+                'author_user_id' => $authorUserId,
             ],
         );
     }

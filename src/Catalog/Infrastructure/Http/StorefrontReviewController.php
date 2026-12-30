@@ -7,7 +7,9 @@ namespace App\Catalog\Infrastructure\Http;
 use App\Catalog\Application\Command\SubmitProductReview;
 use App\Catalog\Application\Query\ListProductReviews;
 use App\Catalog\Domain\Model\ProductNotReviewableException;
+use App\Catalog\Domain\Model\ReviewStatus;
 use App\Catalog\Infrastructure\ReadModel\ProductReviewsPage;
+use App\Identity\Infrastructure\Security\CustomerUser;
 use App\Shared\Application\Pagination\InvalidCursorException;
 use App\Shared\Infrastructure\Http\ListQueryParams;
 use App\Shared\Infrastructure\Http\MessengerQuery;
@@ -20,6 +22,7 @@ use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Uid\Uuid;
 
 #[Route('/api/v1/storefront/products/{slug}/reviews')]
@@ -66,9 +69,9 @@ final class StorefrontReviewController
     }
 
     #[Route('', name: 'storefront_reviews_create', methods: ['POST'])]
-    public function create(string $slug, Request $request): JsonResponse
+    public function create(string $slug, Request $request, #[CurrentUser] ?CustomerUser $user): JsonResponse
     {
-        // F1 R3 — reviews are anonymous and unmoderated: cap submission rate per IP.
+        // F1 R3 — cap review submission rate per IP.
         if (null !== $limitResponse = $this->rateLimitChecker->check($this->reviewSubmissionLimiter, $request)) {
             return $limitResponse;
         }
@@ -76,9 +79,12 @@ final class StorefrontReviewController
         /** @var array<string, mixed> $body */
         $body = json_decode($request->getContent(), true) ?? [];
 
-        $author = is_string($body['author'] ?? null) ? trim($body['author']) : '';
-        if ('' === $author) {
-            return new JsonResponse(['error' => 'author name required'], Response::HTTP_BAD_REQUEST);
+        $author = null;
+        if (null === $user) {
+            $author = is_string($body['author'] ?? null) ? trim($body['author']) : '';
+            if ('' === $author) {
+                return new JsonResponse(['error' => 'author name required'], Response::HTTP_BAD_REQUEST);
+            }
         }
 
         $comment = is_string($body['comment'] ?? null) ? trim($body['comment']) : '';
@@ -86,8 +92,8 @@ final class StorefrontReviewController
             return new JsonResponse(['error' => 'comment required'], Response::HTTP_BAD_REQUEST);
         }
 
-        $rating = is_numeric($body['rating'] ?? null) ? (int) $body['rating'] : 5;
-        if ($rating < 1 || $rating > 5) {
+        $rating = filter_var($body['rating'] ?? null, \FILTER_VALIDATE_INT);
+        if (false === $rating || $rating < 1 || $rating > 5) {
             return new JsonResponse(['error' => 'rating must be between 1 and 5'], Response::HTTP_BAD_REQUEST);
         }
 
@@ -100,6 +106,7 @@ final class StorefrontReviewController
                 $author,
                 $rating,
                 $comment,
+                $user?->getId(),
             ));
         } catch (HandlerFailedException $e) {
             $previous = $e->getPrevious();
@@ -113,6 +120,6 @@ final class StorefrontReviewController
             throw $e;
         }
 
-        return new JsonResponse(['id' => $id, 'status' => 'created'], Response::HTTP_CREATED);
+        return new JsonResponse(['id' => $id, 'status' => ReviewStatus::PENDING], Response::HTTP_CREATED);
     }
 }

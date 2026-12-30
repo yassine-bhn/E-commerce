@@ -143,9 +143,12 @@ final class CatalogApprovalDesignTest extends KernelTestCase
         }
 
         self::assertSame(
-            ['Catalog/Infrastructure/Http/AdminCatalogSubmissionController.php'],
+            [
+                'Catalog/Infrastructure/Http/AdminCatalogSubmissionController.php',
+                'Catalog/Infrastructure/Http/AdminReviewController.php',
+            ],
             $declaring,
-            'R58 — approve and reject are reachable from one controller; a route declared elsewhere is an alternative path to a decision.',
+            'R58 — approve and reject are reachable from the two documented decision controllers; a route declared elsewhere is an alternative path to a decision.',
         );
 
         $routes = self::routeAttributes(
@@ -163,6 +166,24 @@ final class CatalogApprovalDesignTest extends KernelTestCase
                 "methods: ['POST']",
                 $route,
                 'R58 — a decision is a write: a GET (or an extra verb) on approve/reject would let a link change an approval status.',
+            );
+        }
+
+        $reviewRoutes = self::reviewDecisionRoutes(
+            self::sources()['Catalog/Infrastructure/Http/AdminReviewController.php'],
+        );
+
+        self::assertSame(
+            ['admin_review_approve', 'admin_review_reject'],
+            self::routeNames($reviewRoutes),
+            'The review moderation controller declares one approve route and one reject route, each exactly once.',
+        );
+
+        foreach ($reviewRoutes as $route) {
+            self::assertStringContainsString(
+                "methods: ['POST']",
+                $route,
+                'A review decision is a write: a GET (or an extra verb) on approve/reject would let a link change a moderation status.',
             );
         }
     }
@@ -329,6 +350,20 @@ final class CatalogApprovalDesignTest extends KernelTestCase
     }
 
     /**
+     * @return list<string>
+     */
+    private static function reviewDecisionRoutes(string $controller): array
+    {
+        $found = preg_match_all('/#\[Route\((.*?)\)\]/s', $controller, $matches);
+        self::assertIsInt($found);
+
+        return array_values(array_filter(
+            $matches[1],
+            static fn (string $body): bool => 1 === preg_match('/admin_review_(?:approve|reject)/', $body),
+        ));
+    }
+
+    /**
      * @param list<string> $routes
      *
      * @return list<string>
@@ -337,7 +372,7 @@ final class CatalogApprovalDesignTest extends KernelTestCase
     {
         $names = [];
         foreach ($routes as $route) {
-            $found = preg_match_all("/name: '(admin_catalog_\w+)'/", $route, $matches);
+            $found = preg_match_all("/name: '(admin_(?:catalog|review)_\w+)'/", $route, $matches);
             self::assertIsInt($found);
             foreach ($matches[1] as $name) {
                 $names[] = $name;

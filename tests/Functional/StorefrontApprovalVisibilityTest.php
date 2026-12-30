@@ -361,6 +361,7 @@ final class StorefrontApprovalVisibilityTest extends WebTestCase
             'author_name' => 'Client '.$productSlug,
             'rating' => 5,
             'comment' => 'Avis sur '.$productSlug,
+            'status' => 'approved',
         ], [
             'rating' => ParameterType::INTEGER,
         ]);

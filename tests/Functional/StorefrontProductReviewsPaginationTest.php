@@ -83,6 +83,7 @@ final class StorefrontProductReviewsPaginationTest extends WebTestCase
                     'author_name' => 'Reviewer '.$index,
                     'rating' => $rating,
                     'comment' => 'Review '.$index,
+                    'status' => 'approved',
                     'created_at' => $base->modify(sprintf('+%d seconds', $index))->format('Y-m-d H:i:sP'),
                 ],
                 [

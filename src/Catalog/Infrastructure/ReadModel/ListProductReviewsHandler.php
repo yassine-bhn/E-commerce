@@ -36,7 +36,7 @@ final class ListProductReviewsHandler
                 (SELECT COUNT(*) FROM storefront_product_view
                  WHERE slug = :visible_slug AND '.CatalogVisibility::PRODUCT_PUBLIC.') AS visible
              FROM storefront_product_review
-             WHERE product_slug = :slug',
+             WHERE product_slug = :slug AND status = \'approved\'',
             ['slug' => $query->slug, 'visible_slug' => $query->slug],
         );
 
@@ -44,7 +44,7 @@ final class ListProductReviewsHandler
             return null;
         }
 
-        $conditions = ['product_slug = :slug'];
+        $conditions = ['product_slug = :slug', "status = 'approved'"];
         $params = ['slug' => $query->slug];
 
         if (null !== $query->rating) {
