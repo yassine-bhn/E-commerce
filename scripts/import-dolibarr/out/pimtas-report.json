@@ -1,0 +1,11 @@
+{
+  "pimtas_candidates": 65,
+  "assigned": 15,
+  "with_fiche_pdf": 15,
+  "stats": {
+    "none": 26,
+    "ambiguous": 24,
+    "family_diameter": 15
+  },
+  "apply": true
+}
