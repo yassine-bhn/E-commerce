@@ -18,6 +18,7 @@ MEILI_PORT ?= $(shell sed -n 's/^MEILI_PORT=//p' .env 2>/dev/null | head -n1)
 MEILI_PORT := $(if $(MEILI_PORT),$(MEILI_PORT),7700)
 
 ARGS ?=
+INFECTION_THREADS ?= 2
 
 .PHONY: help build up down ps logs sh composer install console migrate migrate-test \
         test test-unit test-integration test-projection test-functional test-contract test-architecture test-all \
@@ -109,7 +110,7 @@ tdd: ## Run the TDD gate, all suites and infection on changed Domain+Application
 	$(EXEC) vendor/bin/phpunit --testsuite=Functional
 	$(EXEC) vendor/bin/phpunit --testsuite=Contract
 	$(EXEC) vendor/bin/phpunit --testsuite=Architecture
-	$(MAKE) infection ARGS="--threads=max --min-msi=85 --min-covered-msi=90"
+	$(MAKE) infection ARGS="--min-msi=85 --min-covered-msi=90"
 
 cs-fix: up ## Apply the code style fixes
 	$(EXEC) vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php
@@ -124,7 +125,7 @@ coverage-build: ## Build a separate app image with Xdebug
 	$(COMPOSE) -f compose.yaml -f compose.coverage.yaml build app
 
 infection: up coverage-build ## Run Infection in a disposable coverage container; pass ARGS for filters
-	$(COMPOSE) -f compose.yaml -f compose.coverage.yaml run --rm --no-deps -e XDEBUG_MODE=coverage app vendor/bin/infection --no-progress $(ARGS)
+	$(COMPOSE) -f compose.yaml -f compose.coverage.yaml run --rm --no-deps -e XDEBUG_MODE=coverage app vendor/bin/infection --no-progress --threads=$(INFECTION_THREADS) $(ARGS)
 
 harness: up ## Check the .agents harness integrity
 	$(EXEC) bin/harness-check

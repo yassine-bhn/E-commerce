@@ -142,11 +142,11 @@ jobs:
 
       - name: Build the image with a coverage driver
         if: steps.changed.outputs.files != ''
-        run: docker compose build --build-arg INSTALL_XDEBUG=true
+        run: docker compose -f compose.yaml -f compose.coverage.yaml build app
 
       - name: Start the services
         if: steps.changed.outputs.files != ''
-        run: docker compose up -d --wait app database meilisearch
+        run: docker compose -f compose.yaml -f compose.coverage.yaml up -d --wait app database meilisearch
 
       - name: Migrate the dev and test databases
         if: steps.changed.outputs.files != ''
@@ -158,7 +158,7 @@ jobs:
 
       - name: Infection (thresholds from infection.json.dist)
         if: steps.changed.outputs.files != ''
-        run: docker compose exec -T -e XDEBUG_MODE=coverage app vendor/bin/infection --no-progress --filter="${{ steps.changed.outputs.files }}"
+        run: docker compose -f compose.yaml -f compose.coverage.yaml exec -T -e XDEBUG_MODE=coverage app vendor/bin/infection --threads=2 --no-progress --filter="${{ steps.changed.outputs.files }}"
 
       - name: Skip notice
         if: steps.changed.outputs.files == ''

@@ -5,3 +5,5 @@ services:
     build:
       args:
         INSTALL_XDEBUG: "true"
+    volumes:
+      - ./docker/php-coverage.ini:/usr/local/etc/php/conf.d/99-coverage.ini:ro
