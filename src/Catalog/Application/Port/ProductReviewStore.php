@@ -9,5 +9,5 @@ namespace App\Catalog\Application\Port;
  */
 interface ProductReviewStore
 {
-    public function store(string $id, string $slug, string $authorName, int $rating, string $comment): void;
+    public function store(string $id, string $slug, string $authorName, int $rating, string $comment, ?string $authorUserId = null): void;
 }

@@ -77,6 +77,7 @@ final class StorefrontReviewEndpointBudgetTest extends WebTestCase
                     'author_name' => 'Client budget '.$index,
                     'rating' => $rating,
                     'comment' => 'Avis budget '.$index,
+                    'status' => 'approved',
                 ],
                 ['rating' => ParameterType::INTEGER],
             );

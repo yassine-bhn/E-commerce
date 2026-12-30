@@ -87,6 +87,7 @@ final class ProductReviewsHandlerBudgetTest extends KernelTestCase
                     'author_name' => 'Budget Reviewer '.$index,
                     'rating' => $rating,
                     'comment' => 'Budget review '.$index,
+                    'status' => 'approved',
                     'created_at' => $base->modify(sprintf('+%d seconds', $index))->format('Y-m-d H:i:sP'),
                 ],
                 ['rating' => ParameterType::INTEGER],

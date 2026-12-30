@@ -9,9 +9,10 @@ final readonly class SubmitProductReview
     public function __construct(
         public string $id,
         public string $slug,
-        public string $authorName,
+        public ?string $authorName,
         public int $rating,
         public string $comment,
+        public ?string $authorUserId = null,
     ) {
     }
 }
