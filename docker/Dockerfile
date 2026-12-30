@@ -17,7 +17,12 @@ FROM dunglas/frankenphp@sha256:308b7dbf7e263a7200f17c1957c0ed1dfdcd01fd914e1b7e9
 
 ARG INSTALL_XDEBUG=false
 
-RUN install-php-extensions \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libjpeg62-turbo-dev libpng-dev libwebp-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && install-php-extensions \
+        gd \
         intl \
         opcache \
         pdo_pgsql \

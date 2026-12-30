@@ -8,6 +8,17 @@
 {$SERVER_NAME:localhost} {
 	root /app/public
 	encode zstd gzip
+
+	@uploads_immutable {
+		path /uploads/products/* /uploads/banner/* /uploads/brands/* /uploads/categories/*
+	}
+	header @uploads_immutable Cache-Control "public, max-age=31536000, immutable"
+
+	@uploads_catalogue {
+		path /uploads/catalogue/*
+	}
+	header @uploads_catalogue Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+
 	php_server {
 		try_files {path} index.php
 	}
