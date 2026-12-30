@@ -1,0 +1,194 @@
+{
+  "dump_products": 4255,
+  "existing_in_target_snapshot": 410,
+  "new_to_insert": 3845,
+  "matched_by_supplier": {
+    "CBM": 161,
+    "NOBILI": 54,
+    "NONE": 3643,
+    "SANINDUSA": 94,
+    "SOPAL": 303
+  },
+  "with_images": 608,
+  "image_files": 993,
+  "image_copy_bytes": 135444103,
+  "classification_sources": {
+    "dump_category": 155,
+    "fallback": 1329,
+    "keyword": 2361,
+    "prev_manifest": 410
+  },
+  "category_counts": [
+    [
+      "plomberie/accessoirs",
+      1423
+    ],
+    [
+      "plomberie/Acessoir salle de bain",
+      375
+    ],
+    [
+      "plomberie/tubes",
+      368
+    ],
+    [
+      "plomberie/Mitigeur douches et bains de douches",
+      352
+    ],
+    [
+      "plomberie/raccord",
+      344
+    ],
+    [
+      "plomberie/lavabo et lavabo long",
+      197
+    ],
+    [
+      "plomberie/Mitigeur cuisine",
+      155
+    ],
+    [
+      "electricite/Electrique",
+      147
+    ],
+    [
+      "plomberie/robinet",
+      110
+    ],
+    [
+      "chaufferie/pompes circulateur",
+      97
+    ],
+    [
+      "pisines/installation",
+      72
+    ],
+    [
+      "chaufferie/climatisation",
+      70
+    ],
+    [
+      "chaufferie/radiateurs",
+      58
+    ],
+    [
+      "plomberie/cuvettes",
+      53
+    ],
+    [
+      "plomberie/colones",
+      43
+    ],
+    [
+      "chaufferie/Séche serviette",
+      39
+    ],
+    [
+      "pisines/raccord",
+      36
+    ],
+    [
+      "chaufferie/chauffe-eaux",
+      31
+    ],
+    [
+      "chaufferie/thermostats",
+      30
+    ],
+    [
+      "plomberie/toilettes",
+      22
+    ],
+    [
+      "plomberie/installation",
+      22
+    ],
+    [
+      "chaufferie/chaudieres",
+      20
+    ],
+    [
+      "pisines/MOSAIQUE",
+      19
+    ],
+    [
+      "pisines/pompes circulateur",
+      17
+    ],
+    [
+      "pisines/robinet",
+      16
+    ],
+    [
+      "pisines/BOUCHE DE REFOULEMENT / PAROI / BALAI/ ASPIRATION",
+      14
+    ],
+    [
+      "pisines/CASCADE",
+      13
+    ],
+    [
+      "pisines/tubes",
+      12
+    ],
+    [
+      "pisines/Electrique",
+      11
+    ],
+    [
+      "pisines/FILTRE",
+      11
+    ],
+    [
+      "pisines/PRODUIT CHIMIQUE",
+      9
+    ],
+    [
+      "pisines/CLAPET",
+      7
+    ],
+    [
+      "pisines/ELECTROLYSEUR",
+      7
+    ],
+    [
+      "pisines/TE PRESSION",
+      7
+    ],
+    [
+      "pisines/SKIMMER",
+      6
+    ],
+    [
+      "pisines/BALAI",
+      5
+    ],
+    [
+      "pisines/NAGE CONTRE COURANT",
+      4
+    ],
+    [
+      "pisines/REGULATEUR AUTOMATIQUE",
+      4
+    ],
+    [
+      "pisines/accessoirs",
+      3
+    ],
+    [
+      "pisines/SEL",
+      3
+    ]
+  ],
+  "price_missing": 266,
+  "services": 32,
+  "supplier_sources": {
+    "fournisseur": 3336,
+    "label_sopal_code": 54,
+    "prev_manifest": 410,
+    "folder": 202,
+    "none": 253
+  },
+  "review_rows": 7,
+  "unmatched_rows": 3643
+}

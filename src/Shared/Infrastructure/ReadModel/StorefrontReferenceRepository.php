@@ -36,7 +36,10 @@ final class StorefrontReferenceRepository
             throw new \RuntimeException('Storefront shipping policy is not configured');
         }
 
-        return new DeliveryPolicy((int) $row['delivery_fee_minor'], (int) $row['free_delivery_threshold_minor']);
+        return new DeliveryPolicy(
+            (int) $row['delivery_fee_minor'],
+            null === $row['free_delivery_threshold_minor'] ? null : (int) $row['free_delivery_threshold_minor'],
+        );
     }
 
     public function promoBasisPoints(?string $code): ?int

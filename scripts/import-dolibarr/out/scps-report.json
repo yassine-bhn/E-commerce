@@ -1,0 +1,14 @@
+{
+  "pending_without_picture": 3618,
+  "scps_catalogue_products": 992,
+  "assigned": 161,
+  "with_description_after": 161,
+  "description_filled": 125,
+  "with_fiche_pdf": 0,
+  "still_without_picture": 3457,
+  "by_tier": {
+    "none": 3457,
+    "name": 161
+  },
+  "apply": true
+}

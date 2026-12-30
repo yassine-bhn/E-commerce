@@ -1,0 +1,758 @@
+[
+ {
+  "slug": "3103a11",
+  "ref": "000084",
+  "name": "FILTRE A EAU SIMPLE EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JCU3015",
+  "source_name": "FILTRE A EAU SIMPLE",
+  "tier": "name",
+  "description": "Filtre à eau simple Simple water filter",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/360-large_default/filtre-a-eau-simple.jpg",
+   "https://ejim.tn/394-large_default/filtre-a-eau-simple.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "3103a12",
+  "ref": "000085",
+  "name": "FILTRE EAU DOUBLE EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JCU3016",
+  "source_name": "FILTRE A EAU DOUBLE",
+  "tier": "name",
+  "description": "Filtre à eau double Double water filter",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/361-large_default/filtre-a-eau-double.jpg",
+   "https://ejim.tn/395-large_default/filtre-a-eau-double.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "310329",
+  "ref": "000088",
+  "name": "PIPE EXTENSIBLE W.C EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JWC2079",
+  "source_name": "PIPE D'EVACUATION W.C EXTENSIBLE Ø100/110",
+  "tier": "name",
+  "description": "Pipe d’Evacuation WC Extensible Ø100/Ø110 Extensible Evacuation Pipe for WC Ø100/Ø110",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/226-large_default/pipe-d-evacuation-wc-extensible-o100-110.jpg",
+   "https://ejim.tn/595-large_default/pipe-d-evacuation-wc-extensible-o100-110.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "310353",
+  "ref": "001707",
+  "name": "MECANISME CHASSE TIR ROSA EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JWC2052",
+  "source_name": "MECANISME  DE CHASSE \"ROSA\" A DOUBLE POUSSOIR",
+  "tier": "name",
+  "description": "Mécanisme de chasse d’eau  à poussoir, robinet flotteur standard Tank Fitting with button and standard float valve",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/683-large_default/mecanisme-de-chasse-rosa-a-double-poussoir.jpg",
+   "https://ejim.tn/586-large_default/mecanisme-de-chasse-rosa-a-double-poussoir.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "310035g",
+  "ref": "001746",
+  "name": "PLAQUE DECLENCHEMENT CARRE YASMINA EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JWC2072",
+  "source_name": "PLAQUE DE DECLENCHEMENT CARRE \"YESMINA\" CHROME",
+  "tier": "name",
+  "description": "Plaque de déclenchement carré YASMINA Chromée Square Flush plate YASMINA",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/225-large_default/plaque-de-declenchement-carre-yesmina-chrome.jpg",
+   "https://ejim.tn/577-large_default/plaque-de-declenchement-carre-yesmina-chrome.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "31036a9",
+  "ref": "002579",
+  "name": "CANIVEAU DE DOUCHE MISTRALE .300 EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JSB1019",
+  "source_name": "CANIVEAU DE DOUCHE A L'ITALIENNE INOX L76 MISTRALE 316L",
+  "tier": "name",
+  "description": "Caniveau de Douche  MISTRALE Stainless Steel Shower Drains MISTRALE",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/142-large_default/caniveau-de-douche-a-l-italienne-inox-l76-mistrale-316l.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "3103a13",
+  "ref": "002820",
+  "name": "FILTRE EAU TRIPLE EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JCU3017",
+  "source_name": "FILTRE A EAU TRIPLE",
+  "tier": "name",
+  "description": "Filtre à eau triple Triple water filter",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/362-large_default/filtre-a-eau-triple.jpg",
+   "https://ejim.tn/396-large_default/filtre-a-eau-triple.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "3103531",
+  "ref": "002962",
+  "name": "FLOTTEUR COULISSANT ALIM LATTERAL EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JWC2009",
+  "source_name": "FLOTTEUR COULISSANT",
+  "tier": "name",
+  "description": "Flotteur Coulissant latéral Ø 12 x 17 Float Slide Valve Ø 12 x 17",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/164-large_default/flotteur-coulissant.jpg",
+   "https://ejim.tn/588-large_default/flotteur-coulissant.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "310368",
+  "ref": "003187",
+  "name": "CANIVEAU DOUCHE INOX 60 SLIM BUBBLE EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JSB1027",
+  "source_name": "CANIVEAU DE DOUCHE INOX-SLIM ORIENTABLE L300 BUBBLE 316L",
+  "tier": "name",
+  "description": "Caniveau de Douche orientable «SLIM» BUBBLE Stainless Steel Shower Drains rotating «SLIM» BUBBLE",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/133-large_default/caniveau-de-douche-inox-slim-orientable-l300-bubble-316l.jpg",
+   "https://ejim.tn/400-large_default/caniveau-de-douche-inox-slim-orientable-l300-bubble-316l.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "3103a21",
+  "ref": "003443",
+  "name": "CARTOUCHE FILTRE BOBINE FIL 5 MIC EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JCU3010",
+  "source_name": "CARTOUCHE FILTRE A EAU BOBINE FIL PP 5 MICRON",
+  "tier": "name",
+  "description": "Filtre en bobine fil PP \"5 micron\" Filter cartridge for PP \"5 micron\"",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/355-large_default/cartouche-filtre-a-eau-bobine-fil-pp-5-micron.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "3103486",
+  "ref": "003860",
+  "name": "TAMPON DE SOL GRIS 600X600 EJIM",
+  "had_description": false,
+  "marque": "EJIM",
+  "code": "JCA4099",
+  "source_name": "TAMPON DE SOL 600X600 GRIS",
+  "tier": "name",
+  "description": "Tampon de sol 600x600 Groun Frame Buffer 600x600",
+  "attributes": {},
+  "image_urls": [
+   "https://ejim.tn/344-large_default/tampon-de-sol-600x600-gris.jpg"
+  ],
+  "pdf_urls": []
+ },
+ {
+  "slug": "teka180101",
+  "ref": "002228",
+  "name": "MITIGEUR BAINGNOIRE DESSIN COMPLET CHR TEKA 30122020C3",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "30122020C3",
+  "source_name": "Bath shower mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Chrome 3 finish for extra shine and durability • Eccentric connections with noise reducers • Anti-limescale aerator • With shower set: 1 function hand shower, 1.75 m PVC shower hose",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29140719/782918_1780056439_-30122020c3_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29140721/782918_1780056440_-30122020c3_02.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29140723/782918_1780056442_-30122020c3_a.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=782928&lang=en"
+  ]
+ },
+ {
+  "slug": "teka1800301",
+  "ref": "002229",
+  "name": "MITIGEUR DU LAVABO DESSIN SIZE M SANS VIDANGE CHR TEKA 303310270C3",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "303310270C3",
+  "source_name": "M washbasin mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Chrome 3 finish for extra shine and durability • Cold start • Water flow limiter 5 L/min • Save up to 60% compared to a standard tap • Ideal for BREEAM and LEED projects • 3/8”-1/2” flexible inlet pipes included • Anti-limescale aerator • Without drain stopper",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29140658/782881_1780056417_-303310270c3_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=782885&lang=en"
+  ]
+ },
+ {
+  "slug": "teka210302",
+  "ref": "002666",
+  "name": "MITIGEUR LAVABO MANACOR SIZE L SANS VIDAGE NOIR TEKA 84346025N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "84346025N",
+  "source_name": "M washbasin mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Durable paint finish • Water flow limiter 5 L/min • Save up to 60% compared to a standard tap • Ideal for BREEAM and LEED projects • 3/8”-1/2” flexible inlet pipes included • Anti-limescale aerator • Without drain stopper",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142029/783207_1780057228_-84346025n_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142030/783207_1780057230_-84346025n_a.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142032/783207_1780057232_-84346025n_b.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142034/783207_1780057234_-84346025n_c.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783214&lang=en"
+  ]
+ },
+ {
+  "slug": "teka210304",
+  "ref": "002671",
+  "name": "MITIGEUR LAVABO MANACOR SIZE XL SANS VIDAGE NOIR TEKA 84311025N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "84311025N",
+  "source_name": "Xl washbasin mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Durable paint finish • Water flow limiter 5 L/min • Save up to 60% compared to a standard tap • Ideal for BREEAM and LEED projects • Easy Fix fast installation system • 3/8”-1/2” flexible inlet pipes included • Anti-limescale aerator • Without drain stopper",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142049/783231_1780057249_-84311025n_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142051/783231_1780057251_-84311025n_a.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142053/783231_1780057252_-84311025n_b.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783238&lang=en"
+  ]
+ },
+ {
+  "slug": "teka210102",
+  "ref": "002672",
+  "name": "MITIGEUR BAIGNOIRE MANACOR AVEC DOUCHETTE NOIR TEKA 84122020N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "84122020N",
+  "source_name": "Bath shower mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Durable paint finish • Eccentric connections with noise reducers • Anti-limescale aerator • With shower set: 3 functions hand shower, 1.75 m metallic shower hose and adjustableholder",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/07/27170542/834621_1769529942_-84122020n_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/07/27170543/834621_1769529943_-84122020n_a.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783295&lang=en"
+  ]
+ },
+ {
+  "slug": "teka210202",
+  "ref": "002673",
+  "name": "MITIGEUR DOUCHE MANACOR NOIR AVEC DOUCHETTE TEKA MANACOR 84232020N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "84232020N",
+  "source_name": "Shower mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Durable paint finish • Eccentric connections with noise reducers • With shower set: 3 functions hand shower, 1.5 m metallic shower hose and adjustable holder",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142119/783269_1780057279_-84232020n_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142121/783269_1780057281_-84232020n_a.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142122/783269_1780057282_-84232020n_b.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142124/783269_1780057284_-84232020n_c.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783276&lang=en"
+  ]
+ },
+ {
+  "slug": "teka210002",
+  "ref": "002674",
+  "name": "COLONNE DE DOUCHE MANACOR COMPLET NOIR TEKA MANACOR 84298020N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "84298020N",
+  "source_name": "Single lever shower system - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Adjustable telescopic rail • Ø25 cm Metal antiscale head shower with ball joint • 3 functions antiscale hand shower • 1.5 m metallic shower hose • Sliding shower holder • Precise and smooth ceramic cartridge • Integrated ceramic diverter • Durable paint finish • Filters for collecting impurities • Check valves",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29140456/782746_1780056295_-84298020n_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=782750&lang=en"
+  ]
+ },
+ {
+  "slug": "teka180201",
+  "ref": "002676",
+  "name": "MITIGEUR DU DOUCHE DESSIN COMPLET CHR TEKA 30232020c3",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "30232020c3",
+  "source_name": "Shower mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Chrome 3 finish for extra shine and durability • Eccentric connections with noise reducers • With shower set: 1 function hand shower, 1.50 m PVC shower hose",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29140718/782907_1780056438_-30232020c3_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29140720/782907_1780056440_-30232020c3_02.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29140722/782907_1780056442_-30232020c3_a.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=782917&lang=en"
+  ]
+ },
+ {
+  "slug": "teka210206",
+  "ref": "002843",
+  "name": "MITIGEUR DU DOUCHE A ENCASTRER MANACOR 2 VOIE AVEC CORPS NOIR TEKA 84171020N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "84171020N",
+  "source_name": "2 way built in part - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Durable paint finish • Ultraslim plate • Built in part included • Without shower set",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142159/783319_1780057319_-84171020n_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783323&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000056",
+  "ref": "002844",
+  "name": "RAIN SHOWER CARRE 25X25 CM NOIR TEKA 79006690N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "79006690N",
+  "source_name": "Squared shower head - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Durable paint finish • Stainless Steel • 25x25cm • Rociador antical • Incluye rótula",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081528/784501_1780294528_-79006690n_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081530/784501_1780294529_-79006690n_02.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784508&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000048",
+  "ref": "002846",
+  "name": "PRISE D'EAU ROND NOIR TEKA 79010560N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "79010560N",
+  "source_name": "Water outlet - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Durable paint finish • Metallic • 1/2” water outlet connection",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/07/27170745/837050_1769530065_-79010560n_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784755&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000060",
+  "ref": "002847",
+  "name": "KIT DOUCHETTE +FLEXIBLE +SUPPORT SOLLER NOIR TEKA 79005650N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "79005650N",
+  "source_name": "Shower set - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Anti-limescale hand shower, 1 function, Water outlet with holder, 1.75 m PVC shower hose",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29145923/784162_1780059563_-79005650n_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29145925/784162_1780059564_-79005650n_a.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784169&lang=en"
+  ]
+ },
+ {
+  "slug": "teka210204",
+  "ref": "002848",
+  "name": "MITIGEUR DU DOUCHE A ENCASTRER MANACOR 1 VOIE AVEC CORPS NOIR TEKA 84241020N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "84241020N",
+  "source_name": "1 way built in part - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Durable paint finish • Ultraslim plate • Built in part included • Without shower set",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/07/27170709/834669_1769530029_-84241020n.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/07/27170710/834669_1769530030_-84241020n_a.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783331&lang=en"
+  ]
+ },
+ {
+  "slug": "teka190204",
+  "ref": "002901",
+  "name": "MITIGEUR DU DOUCHE ENCASTRER LAVI 1 VOIE SANS CORPD NOIR TEKA 31240020NA",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "31240020NA",
+  "source_name": "1 way built in part - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Durable paint finish • Ultraslim plate • Built-in part not included • Required Multi-Box (ref.1065200) • Without shower set",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142516/783571_1780057516_-31240020na_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142518/783571_1780057518_-31240020na_a.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783578&lang=en"
+  ]
+ },
+ {
+  "slug": "teka190205",
+  "ref": "002902",
+  "name": "MITIGEUR DU DOUCHE ENCASTRER LAVI 2 VOIE SANS CORPS NOIR TEKA 31170020NA",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "31170020NA",
+  "source_name": "2 way built in part - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Durable paint finish • Ultraslim plate • Built-in part not included • Required Multi-Box (ref.1065200) • Without shower set",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142508/783561_1780057508_-31170020na_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783565&lang=en"
+  ]
+ },
+ {
+  "slug": "teka190003",
+  "ref": "002903",
+  "name": "CORPS POUR MITIGEUR DE DOUCHE LAVI TEKA 1065200",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "1065200",
+  "source_name": "Multibox - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• A unique system to install multiple models of built-in systems • Noise reduction • Makes tap replacement work easier • All control in one single panel",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29145903/784129_1780059542_-1065200_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784133&lang=en"
+  ]
+ },
+ {
+  "slug": "teka190304",
+  "ref": "002914",
+  "name": "MITIGEUR DU LAVABO ALLANGE LAVI SIZE XL SANS VIDAGE TEKA 31366020NA",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "31366020NA",
+  "source_name": "Xl washbasin mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Durable paint finish • Water flow limiter 5 L/min • Save up to 60% compared to a standard tap • Ideal for BREEAM and LEED projects • Easy Fix fast installation system • 3/8”-1/2” flexible inlet pipes included • Anti-limescale aerator • Without drain stopper",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142412/783503_1780057451_-31366020na_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783507&lang=en"
+  ]
+ },
+ {
+  "slug": "teka190203",
+  "ref": "002916",
+  "name": "MITIGEUR DU DOUCHE ENCASTRER LAVI 1 VOIE SANS CORPS BLANC TEKA 31240020WA",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "31240020WA",
+  "source_name": "1 way built in part - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Durable paint finish • Ultraslim plate • Built-in part not included • Required Multi-Box (ref.1065200) • Without shower set",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142512/783566_1780057512_-31240020wa_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783570&lang=en"
+  ]
+ },
+ {
+  "slug": "teka190102",
+  "ref": "002923",
+  "name": "MITIGEUR DU BAIGNOIRE LAVI COMPLET NOIR TEKA 31122020NA",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "31122020NA",
+  "source_name": "Bath shower mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Safe Touch technology for a cooler feel when touching the tap body • Precise and smooth ceramic cartridge • Durable paint finish • Retractable spout\r\n- when spout is hidden • shower\r\nfunction\r\n- when spout is out • bathtub • Button-operated selection • Ceramic diverter • Eccentric connections with noise reducers • Anti-limescale aerator • With shower set: 1 function hand shower, 1.75 m PVC shower hose",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142454/783545_1780057494_-31122020na_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142457/783545_1780057496_-31122020na_02.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783552&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000059",
+  "ref": "002924",
+  "name": "KIT DOUCHETTE + FLEXIBLE +SUPPORT LAVI NOIR TEKA 79005690N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "79005690N",
+  "source_name": "Shower set - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Anti-limescale hand shower, 1 function, Water outlet with holder, 1.75 m PVC shower hose",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29145932/784178_1780059572_-79005690n_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29145934/784178_1780059574_-79005690n_a.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784185&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000058",
+  "ref": "002930",
+  "name": "KIT DOUCHETTE + FLEXIBLE +SUPPORT LAVI BLANC TEKA 79005690W",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "79005690W",
+  "source_name": "Shower set - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Durable paint finish • Anti-limescale hand shower, 1 function, Water outlet with holder, 1.75 m PVC shower hose",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29145928/784170_1780059567_-79005690w_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784177&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000055",
+  "ref": "002931",
+  "name": "RAIN SHOWER LAVI ROND BLANC TEKA 79006810W",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "79006810W",
+  "source_name": "Rounded shower head - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Durable paint finish • Metallic • Ø25 cm • Rociador antical • Incluye rótula",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081444/784449_1780294484_-79006810w_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784456&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000057",
+  "ref": "002955",
+  "name": "RAIN SHOWER CARRE 25X25 CM CHROME TEKA 790066900",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "790066900",
+  "source_name": "Squared shower head - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Stainless Steel • 25x25cm • Rociador antical • Incluye rótula",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081509/784493_1780294509_-790066900_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081511/784493_1780294510_-790066900_02.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081516/784493_1780294512_-790066900_a-1024x683.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081524/784493_1780294519_-790066900_b-1024x683.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784500&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000047",
+  "ref": "002957",
+  "name": "PRISE D'EAU ROND CHROME TEKA 790105600",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "790105600",
+  "source_name": "Water outlet - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Metallic • 1/2” water outlet connection",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081741/784731_1780294661_-790105600_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784735&lang=en"
+  ]
+ },
+ {
+  "slug": "teka210301",
+  "ref": "002960",
+  "name": "MITIGEUR LAVABO MANACOR CHR SISE L SANS VIDANGE TEKA 843460250",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "843460250",
+  "source_name": "M washbasin mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Water flow limiter 5 L/min • Save up to 60% compared to a standard tap • Ideal for BREEAM and LEED projects • 3/8”-1/2” flexible inlet pipes included • Anti-limescale aerator • Without drain stopper",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142017/783199_1780057216_-843460250_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142018/783199_1780057218_-843460250_a.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142020/783199_1780057220_-843460250_b.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142022/783199_1780057222_-843460250_c.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783206&lang=en"
+  ]
+ },
+ {
+  "slug": "teka210101",
+  "ref": "002961",
+  "name": "MITIGEUR BAIGHOIRE MANACOR AVEC DOUCHETTE CHROME TEKA 841220200",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "841220200",
+  "source_name": "Bath shower mixer - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Eccentric connections with noise reducers • Anti-limescale aerator • With shower set: 3 functions hand shower, 1.75 m metallic shower hose and adjustableholder",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142129/783277_1780057289_-841220200_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142131/783277_1780057291_-841220200_02.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142133/783277_1780057292_-841220200_a.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142135/783277_1780057294_-841220200_b.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783287&lang=en"
+  ]
+ },
+ {
+  "slug": "teka190206",
+  "ref": "003000",
+  "name": "MITIGEUR DU DOUCHE ENCASTRER LAVI 2 VOIE SANS CORPS BLANC TEKA 31170020WA",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "31170020WA",
+  "source_name": "2 way built in part - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Precise and smooth ceramic cartridge • Durable paint finish • Ultraslim plate • Built-in part not included • Required Multi-Box (ref.1065200) • Without shower set",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142501/783553_1780057500_-31170020wa_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142502/783553_1780057502_-31170020wa_a_28129.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29142504/783553_1780057504_-31170020wa_b.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=783560&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000064",
+  "ref": "003001",
+  "name": "KIT DOUCHETTE +FLEXIBLE +SUPPORT MANACOR CHR TEKA 790057000",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "790057000",
+  "source_name": "Shower set - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Anti-limescale hand shower, 3 functions, Water outlet with holder, 1.75 m metallic shower hose",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29145948/784201_1780059587_-790057000_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/29145949/784201_1780059589_-790057000_a.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784208&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000053",
+  "ref": "003002",
+  "name": "BRAS POUR DOUCHE HORIZENTAL RONDE MURAL 30CM NOIR TEKA 79007570N",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "79007570N",
+  "source_name": "Horizontal shower arm - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Durable paint finish • Metallic • 1/2” thread",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081615/784579_1780294575_-79007570n_01.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784583&lang=en"
+  ]
+ },
+ {
+  "slug": "teka000066",
+  "ref": "003003",
+  "name": "RAIN SHOWER ROND 25X25 CM CHR TEKA 790066600",
+  "had_description": false,
+  "marque": "TEKA",
+  "code": "790066600",
+  "source_name": "Rounded shower head - Strohm Teka : Strohm Teka",
+  "tier": "code",
+  "description": "• Stainless Steel • Ø25 cm • Rociador antical • Incluye rótula",
+  "attributes": {},
+  "image_urls": [
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081401/784391_1780294441_-790066600_01.jpg",
+   "https://strohm-wp-services.1s.funcionalia.com/2025/05/01081403/784391_1780294442_-790066600_02.jpg"
+  ],
+  "pdf_urls": [
+   "/?get_pdf=1&pid=784398&lang=en"
+  ]
+ }
+]

@@ -30,4 +30,12 @@ final class DeliveryPolicyTest extends TestCase
     {
         self::assertSame(0, $this->policy->deliveryFeeMinor(100000, 'pickup'));
     }
+
+    public function testHomeDeliveryAlwaysChargesWhenThresholdIsDisabled(): void
+    {
+        $policy = new DeliveryPolicy(15000, null);
+
+        self::assertSame(15000, $policy->deliveryFeeMinor(5000000, 'home'));
+        self::assertSame(0, $policy->deliveryFeeMinor(5000000, 'pickup'));
+    }
 }

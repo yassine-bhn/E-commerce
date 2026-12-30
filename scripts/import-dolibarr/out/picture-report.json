@@ -1,0 +1,13 @@
+{
+  "pending_without_picture": 3291,
+  "assigned_picture": 0,
+  "assigned_picture_and_has_description_after": 0,
+  "description_filled": 0,
+  "still_without_picture": 3291,
+  "still_without_description_among_pending": 3100,
+  "by_tier": {
+    "none": 3291
+  },
+  "by_supplier": {},
+  "apply": false
+}

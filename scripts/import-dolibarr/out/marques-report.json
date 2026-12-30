@@ -1,0 +1,14 @@
+{
+  "ejim_candidates": 75,
+  "teka_candidates": 41,
+  "assigned": 41,
+  "description_filled": 41,
+  "with_fiche_pdf": 30,
+  "stats": {
+    "EJIM:none": 64,
+    "EJIM:name": 11,
+    "TEKA:code": 30,
+    "TEKA:none": 11
+  },
+  "apply": true
+}
