@@ -11,7 +11,7 @@ final readonly class UpdateShippingPolicy
 {
     public function __construct(
         public int $deliveryFeeMinor,
-        public int $freeDeliveryThresholdMinor,
+        public ?int $freeDeliveryThresholdMinor,
     ) {
     }
 }

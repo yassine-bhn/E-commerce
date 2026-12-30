@@ -106,16 +106,17 @@ final class AdminSettingsController
         $body = json_decode($request->getContent(), true) ?? [];
 
         $deliveryFee = $body['deliveryFee'] ?? null;
+        $hasThreshold = array_key_exists('freeDeliveryThreshold', $body);
         $freeDeliveryThreshold = $body['freeDeliveryThreshold'] ?? null;
 
-        if (!is_int($deliveryFee) || !is_int($freeDeliveryThreshold)) {
+        if (!is_int($deliveryFee) || !$hasThreshold || (null !== $freeDeliveryThreshold && !is_int($freeDeliveryThreshold))) {
             return new JsonResponse(
-                ['error' => 'deliveryFee and freeDeliveryThreshold are required as integer millimes (1000 millimes = 1 DT, e.g. 15000 = 15 DT)'],
+                ['error' => 'deliveryFee (integer millimes) and freeDeliveryThreshold (integer millimes or null to disable) are required (1000 millimes = 1 DT, e.g. 15000 = 15 DT)'],
                 Response::HTTP_BAD_REQUEST,
             );
         }
 
-        if ($deliveryFee < 0 || $freeDeliveryThreshold < 0) {
+        if ($deliveryFee < 0 || (null !== $freeDeliveryThreshold && $freeDeliveryThreshold < 0)) {
             return new JsonResponse(
                 ['error' => 'deliveryFee and freeDeliveryThreshold must be zero or positive integer millimes (e.g. 15000 = 15 DT)'],
                 Response::HTTP_UNPROCESSABLE_ENTITY,

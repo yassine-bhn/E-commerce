@@ -16,7 +16,7 @@ final class DbalShippingPolicyWriter implements ShippingPolicyWriter
     {
     }
 
-    public function save(int $feeMinor, int $thresholdMinor): void
+    public function save(int $feeMinor, ?int $thresholdMinor): void
     {
         $this->connection->executeStatement(
             'INSERT INTO storefront_shipping_policy (id, delivery_fee_minor, free_delivery_threshold_minor)

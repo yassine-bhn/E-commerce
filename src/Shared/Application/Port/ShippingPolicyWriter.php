@@ -9,5 +9,5 @@ namespace App\Shared\Application\Port;
  */
 interface ShippingPolicyWriter
 {
-    public function save(int $feeMinor, int $thresholdMinor): void;
+    public function save(int $feeMinor, ?int $thresholdMinor): void;
 }
