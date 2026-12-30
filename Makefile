@@ -116,7 +116,7 @@ cs-fix: up ## Apply the code style fixes
 	$(EXEC) vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php
 
 phpstan: up ## Run PHPStan
-	$(EXEC) vendor/bin/phpstan analyse --no-progress
+	$(EXEC) vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
 deptrac: up ## Run the layer dependency analysis
 	$(EXEC) vendor/bin/deptrac analyse --no-progress
@@ -134,7 +134,7 @@ ci: build up ## Reproduce the CI quality job locally, same order
 	$(EXEC) composer validate --no-check-publish
 	$(EXEC) composer install --no-interaction --prefer-dist
 	$(EXEC) vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php
-	$(EXEC) vendor/bin/phpstan analyse --no-progress
+	$(EXEC) vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 	$(EXEC) vendor/bin/deptrac analyse --no-progress
 	$(EXEC) php bin/console doctrine:migrations:migrate -n --allow-no-migration
 	$(EXEC) php bin/console app:catalog:backfill-approval --apply

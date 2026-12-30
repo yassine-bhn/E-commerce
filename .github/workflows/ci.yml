@@ -51,7 +51,7 @@ jobs:
         run: docker compose exec -T app vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php
 
       - name: PHPStan
-        run: docker compose exec -T app vendor/bin/phpstan analyse --no-progress
+        run: docker compose exec -T app vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
       - name: Deptrac
         run: docker compose exec -T app vendor/bin/deptrac analyse --no-progress
@@ -111,6 +111,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
 
       # The filter keeps the job meaningful without mutating the whole bounded-context tree (D7).
       - name: Collect the changed src/ PHP files
@@ -119,7 +120,7 @@ jobs:
           set -euo pipefail
           range=""
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+            git fetch --no-tags origin "${{ github.base_ref }}"
             range="origin/${{ github.base_ref }}...HEAD"
           else
             before="${{ github.event.before }}"
@@ -245,7 +246,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker compose build
       - run: docker compose up -d --wait app database meilisearch
+      - run: docker compose exec -T app composer install --no-interaction --prefer-dist
       - run: docker compose exec -T app php bin/console doctrine:migrations:migrate -n --allow-no-migration
+      - run: docker compose exec -T app php bin/console doctrine:database:create --if-not-exists --env=test
       - run: docker compose exec -T app php bin/console doctrine:migrations:migrate -n --allow-no-migration --env=test
       - run: make solid
 
@@ -259,7 +262,7 @@ jobs:
       - name: Fetch the base ref (pull requests only)
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git fetch origin "${{ github.base_ref }}" --depth=1
+            git fetch origin "${{ github.base_ref }}"
           fi
       - run: bin/tdd-check --self-test
       - name: Attribute every commit in range
